@@ -188,6 +188,13 @@ dl{margin:10px 0}dt{background:var(--c);color:#fff;font-weight:800;border-radius
 .tech b{color:var(--hot)}.chips .techtag{background:#7a2bbf;color:#fff}.log .tech{color:#d9b3ff;font-weight:700}
 #tip .tech b{color:#5b1c94}
 .awaken{font:400 clamp(30px,6vw,52px)/1.05 'Alfa Slab One',Rockwell,serif;color:#e3c4ff;text-shadow:0 0 22px #9a45e6,0 0 4px #7a2bbf;animation:awaken .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes awaken{from{transform:scale(1.7);opacity:0}}
+
+.fx.word{font-size:24px;-webkit-text-stroke:0;text-shadow:0 0 4px var(--deep),0 2px 0 var(--deep);white-space:nowrap}
+.fighter .art svg{overflow:visible}.aura{transform-origin:60px 138px;animation:aura 1.6s ease-in-out infinite alternate}@keyframes aura{to{transform:scale(1.07,1.05);opacity:.75}}
+.mini{display:none}
+@media(max-width:760px),(max-height:860px){.mini{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #6a2f45}.mini .face{flex:none}.mini .face svg{height:54px;display:block;overflow:visible}.mini .nums{margin:0}.mini>div{min-width:0}.mini .chips{margin-top:4px;flex-wrap:nowrap;overflow-x:auto}.mini .chip{flex:none}.mini .chips:empty{display:none}.mini .gain{color:#8ff0cb}}
+@media(max-width:760px){.fx.word{font-size:17px}}
+.stage{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -1278,7 +1285,15 @@ window.Art = (() => {
     hydra: '<path d="M10 44q-2-12 6-16-9-4-8-13 0-7 7-7 5 0 5 5l-5 1q0 7 6 9 0-11 0-14 0-6 6-6 6 0 7 6l-6 1 0 12q6-4 5-9l-4-2q2-5 7-3 6 3 3 11-2 6-7 9 7 5 5 16z" fill="#3b8f6a"/><path d="M27 23q6-4 5-9l-4-2q2-5 7-3 6 3 3 11-2 6-7 9 7 5 5 16H24V26z" fill="#256349"/><circle cx="14" cy="12" r="1.500" fill="#fff"/><circle cx="29" cy="7" r="1.500" fill="#fff"/><circle cx="36" cy="13" r="1.500" fill="#fff"/>',
     stampede: '<path d="M5 26q2-9 11-9t12 5l5-6 3 5q8 3 7 10l-6 3-3 8h-4v-8H17v8h-4l-2-9q-6-1-6-7z" fill="#9a5b00"/><path d="M33 16l3 5q8 3 7 10l-6 3q-4-8-9-12z" fill="#c98521"/><circle cx="37" cy="26" r="1.800" fill="#fff"/>',
   };
-  return { fighter: k => `<svg viewBox="0 0 120 140" aria-hidden="true">${F[k]}</svg>`, summon: k => `<svg viewBox="0 0 48 48" aria-hidden="true">${S[k]}</svg>` };
+  // What a fighter has in play, drawn on top of them: aura for an Ability, a Weapon in hand, a shield for a Barrier, gems for Attributes, a sash for a Contract.
+  const blade = '<path d="M-4 0V-44L0-54 4-44V0z" fill="#eef4fb"/><path d="M0-54L4-44V0H0z" fill="#a9b9cc"/><path d="M-10 0H10V5H-10z" fill="#ffd15c"/><path d="M-3 5H3V17H-3z" fill="#5a3110"/>';
+  const HOLD = [[107, 98, 14], [13, 98, -14], [107, 98, 52]], GEM = [[45, 5], [60, 1], [75, 5]];
+  const under = g => (g.ability ? '<g class="aura"><path d="M60-6Q74 14 96 10 92 32 116 46 102 66 118 92 98 98 96 138H24Q22 98 2 92 18 66 4 46 28 32 24 10 46 14 60-6z" fill="#b36bff" opacity=".5"/><path d="M60 6Q70 22 88 20 86 40 104 52 92 70 104 92 88 100 88 138H32Q32 100 16 92 28 70 16 52 34 40 32 20 50 22 60 6z" fill="#e9c8ff" opacity=".6"/></g>' : '');
+  const over = g => (g.contract ? '<path d="M38 66L84 104" stroke="#1a0d14" stroke-width="11"/><path d="M38 66L84 104" stroke="#ffd15c" stroke-width="3" stroke-dasharray="6 5"/><circle cx="61" cy="85" r="8" fill="#d8362c" stroke="#ffd15c" stroke-width="2.500"/>' : '')
+    + HOLD.slice(0, g.weapons).map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${blade}</g>`).join('')
+    + (g.barrier ? '<path d="M30 92l18 6v14q0 15-18 22-18-7-18-22V98z" fill="#3f83d0" stroke="#dfe8f2" stroke-width="3"/><path d="M30 92l18 6v14q0 15-18 22z" fill="#1f5fa8"/>' : '')
+    + GEM.slice(0, g.attributes).map(([x, y]) => `<path d="M${x} ${y - 7}l6 7-6 7-6-7z" fill="#3fd49b" stroke="#eafff6" stroke-width="1.500"/>`).join('');
+  return { fighter: (k, g) => { const on = g && typeof g === 'object'; return `<svg viewBox="0 0 120 140" aria-hidden="true">${on ? under(g) : ''}${F[k]}${on ? over(g) : ''}</svg>`; }, summon: k => `<svg viewBox="0 0 48 48" aria-hidden="true">${S[k]}</svg>` };
 })();
 </script>
 <script>
@@ -1540,13 +1555,16 @@ const explain = k => show(`<h2>${Help.label[k][0]}</h2><p>${Help.label[k][1]}</p
 function attackInfo(p) { show(`<h2>${p.me ? 'Your' : p.name + "'s"} Attack: ${G.attackOf(p, null)}</h2><table>${G.attackParts(p, null).map(([n, v]) => `<tr><td>${n}</td><td>${v > 0 ? '+' : ''}${v}</td></tr>`).join('')}</table>${G.wields(p, 'revolver') ? "<p>Gambler's Revolver adds its d6 roll on each attack. On a 1 it backfires and you take 10.</p>" : ''}`); }
 function classInfo(p) { const c = CLASSES[p.cls]; show(`<h2>${p.cls}, Level ${p.level}</h2><h3>Level 1: ${c.l1[0]}</h3><p>${c.l1[1]}</p><h3>Level 2 (${c.l2[0]}): ${c.l2[1]}</h3><p>${c.l2[2]}</p><h3>Level 3 (${c.l3[0]}): ${c.l3[1]}, ${c.cost} energy</h3><p>${c.l3[2]}</p>${!p.style ? '' : `<h3>${p.name} the ${STYLES[p.style].title}</h3><p>${STYLES[p.style].text}</p>`}`); }
 
+const gear = p => ({ ability: !!p.ability, barrier: !!p.barrier, contract: !!p.contract, weapons: p.weapons.length, attributes: p.attributes.length });
+// On small screens the panel can cover your fighter, so it keeps a small copy of them and their cards in play.
+const mini = p => p.out || !G.inPlay(p).length ? '' : `<div class="mini"><button class="face" aria-label="Your class details" ${on(() => classInfo(p))}>${Art.fighter(p.cls, gear(p))}</button><div><div class="nums"><span>HP <b>${p.hp}</b></span><button ${on(() => attackInfo(p))}>Attack <b>${G.attackOf(p, null)}${G.wields(p, 'revolver') ? '+d6' : ''}</b></button><span>Barrier <b>${G.barrierOf(p)}</b></span>${fx[p.i] ? `<b class="gain">${fx[p.i]}</b>` : ''}</div><div class="chips">${G.inPlay(p).map(k => `<button class="chip" style="--c:${COLORS[CARDS[k.key].type]}" ${on(() => peek(k.copyOf || k.key))}>${chipText(p, k)}</button>`).join('')}</div></div></div>`;
 function fighter(p, aims) {
   const aim = aims.find(t => t.p === p.i && !t.s), mine = p.me, c = CLASSES[p.cls].color;
   const who = i => G.players[i].me ? 'you' : G.players[i].name;
   const tags = [p.level === 3 && !p.ultUsed && !p.out && ['Ultimate', 'Ultimate ready'], p.defending && ['Defending'], p.poisoned && ['Poisoned'], p.immortal && ['Immortal'], p.domain && ['Domain'], p.link !== null && ['Linked', 'Linked to ' + who(p.link)], p.out && ['Ghost'], ...G.deals.filter(d => d.a === p.i || d.b === p.i).map(d => ['Deal', `Deal with ${who(d.a === p.i ? d.b : d.a)} until round ${d.until}`])].filter(Boolean);
   return `<div class="fighter ${G.cur === p.i && G.winner === null ? 'now' : ''} ${p.out ? 'out' : ''} ${aim ? 'aim' : ''}" style="--c:${c}">
-    ${fx[p.i] ? `<span class="fx ${fx[p.i][0] === '+' ? 'heal' : ''}">${fx[p.i]}</span>` : ''}
-    <button class="art" ${tip('class:' + p.i)} ${on(() => aim ? aim.go() : classInfo(p))} aria-label="${aim ? 'Target ' + p.name : p.name + ' class details'}">${Art.fighter(p.cls)}</button>
+    ${fx[p.i] ? `<span class="fx ${fx[p.i][0] === '+' ? 'heal' : ''} ${/[a-z]/i.test(fx[p.i]) ? 'word' : ''}">${fx[p.i]}</span>` : ''}
+    <button class="art" ${tip('class:' + p.i)} ${on(() => aim ? aim.go() : classInfo(p))} aria-label="${aim ? 'Target ' + p.name : p.name + ' class details'}">${Art.fighter(p.cls, gear(p))}</button>
     <div class="plate"><div class="who"><span>${mine ? 'You' : p.name}</span><button class="lv" ${tip('class:' + p.i)} ${on(() => classInfo(p))}>${p.cls} L${p.level}</button></div>
       <div class="hp"><i style="width:${100 * p.hp / p.maxHp}%"></i><b>${p.hp} / ${p.maxHp}</b></div>
       <div class="nums"><button ${tip('label:Attack')} ${on(() => attackInfo(p))}>Attack <b>${G.attackOf(p, null)}${G.wields(p, 'revolver') ? '+d6' : ''}</b></button><button ${tip('label:Barrier')} ${on(() => explain('Barrier'))}>Barrier <b>${G.barrierOf(p)}</b></button>${mine ? '' : `<button ${tip('label:Cards')} ${on(() => explain('Cards'))}>Cards <b>${p.hand.length}</b></button><button ${tip('label:Hand')} ${on(() => explain('Hand'))}>Energy in hand <b>${p.energy.length}</b></button><button ${tip('label:Board')} ${on(() => explain('Board'))}>Board <span class="pips">${p.board.map(e => coin(e)).join('') || '<b>0</b>'}</span></button>`}</div>
@@ -1694,7 +1712,7 @@ function draw() {
     <div class="table"><div><div class="foes" style="--n:${G.players.length - 1}">${others().map(q => fighter(q, aims)).join('')}</div>${stage()}</div><aside class="logside">${logHtml()}</aside></div>
     <section class="me">${fighter(p, aims)}<div><div class="enrow"><span>On your board <span class="pips">${p.board.map(e => coin(e, spending().includes(e) ? 'gone' : '')).join('') || 'nothing'}</span>${spending().length ? '<b class="goes">Crossed out: used up by this card</b>' : ''}</span><span>Energy in hand <span class="pips">${p.energy.map(e => coin(e)).join('') || 'none'}</span></span></div>
       <div class="hand">${p.hand.map(c => cardEl(c.key, { cost: CARDS[c.key].cost === 'X' ? 'X' : G.cost(p, c), no: main && !!G.blocked(p, c), on: disc ? sel.ids?.includes(c.id) : sel.card === c.id, f: () => main ? set({ card: sel.card === c.id ? null : c.id, x: null, rep: null, w: null, mode: null }) : disc ? set({ ids: (sel.ids || []).includes(c.id) ? sel.ids.filter(i => i !== c.id) : [...(sel.ids || []), c.id] }) : peek(c.key) })).join('') || `<p class="why">${p.out ? 'You are a ghost. You still draw energy and may slip 1 into a Clash each round.' : 'No cards in hand.'}</p>`}</div></div></section>
-    <div class="dock ${req ? '' : 'idle'}">${dock || (G.winner !== null ? ask(G.winner === my ? 'You win!' : G.players[G.winner].name + ' wins', '', btn('See results', results, { go: 1 })) : `<p class="why">${review !== null ? 'Read what ' + G.players[review].name + ' did, then carry on.' : pend && pend.p.i !== my ? 'Waiting for ' + G.players[pend.p.i].name + '.' : G.cur !== my ? G.players[G.cur].name + ' is playing.' : 'Resolving.'} ${online()} <span class="rd">Paused while you read.</span><span class="nr">${review !== null || pend ? '' : 'Tap the arena to skip ahead.'}</span></p>${review !== null ? `<div class="row">${btn('Next turn', () => wake?.(), { go: 1 })}</div>` : ''}${p.out && !rush ? `<div class="row">${btn('Finish the game quickly', () => { rush = true; wake?.(); }, { sub: 'Your ghost sits out' })}</div>` : ''}`)}</div>`;
+    <div class="dock ${req ? '' : 'idle'}">${mini(p)}${dock || (G.winner !== null ? ask(G.winner === my ? 'You win!' : G.players[G.winner].name + ' wins', '', btn('See results', results, { go: 1 })) : `<p class="why">${review !== null ? 'Read what ' + G.players[review].name + ' did, then carry on.' : pend && pend.p.i !== my ? 'Waiting for ' + G.players[pend.p.i].name + '.' : G.cur !== my ? G.players[G.cur].name + ' is playing.' : 'Resolving.'} ${online()} <span class="rd">Paused while you read.</span><span class="nr">${review !== null || pend ? '' : 'Tap the arena to skip ahead.'}</span></p>${review !== null ? `<div class="row">${btn('Next turn', () => wake?.(), { go: 1 })}</div>` : ''}${p.out && !rush ? `<div class="row">${btn('Finish the game quickly', () => { rush = true; wake?.(); }, { sub: 'Your ghost sits out' })}</div>` : ''}`)}</div>`;
   const h = document.querySelector('.hand'); if (h) h.scrollLeft = y;
   const side = document.querySelector('.logside .log'); if (side) side.scrollTop = side.scrollHeight;
   if (focus >= 0) app.querySelectorAll('[data-h]')[focus]?.focus({ preventScroll: true });
@@ -1706,12 +1724,12 @@ function draw() {
 const sleep = ms => new Promise(r => { let t; const done = () => { clearTimeout(t); wake = null; r(); }, due = () => { if (tipKey) t = setTimeout(due, 250); else done(); }; if (ms) t = setTimeout(due, ms); wake = done; });
 async function play(s, seat = 0) {
   const id = ++runId; my = seat; pend = null; save = s.net ? null : s; if (dlg.open) dlg.close(); rush = false; review = null; noted = false; req = null; answer = null; sel = {}; fx = {};
-  let k = 0; replaying = s.answers.length > 0;
+  let k = 0, was = {}; replaying = s.answers.length > 0;
   const stale = () => new Promise(() => {}); // a game that was quit simply never continues
   // Online, the room's list of moves decides. My answer goes to the room first and comes back like anyone else's.
   const askOnline = async (p, r) => {
     const n = k; pend = { p, r, n };
-    if (p.i === my) { if (rush && p.out) Net.submit(n, null); else { req = r; sel = {}; answer = v => { draw(); Net.submit(n, v); }; } }
+    if (p.i === my) { if (rush && p.out) Net.submit(n, null); else { fx = {}; req = r; sel = {}; answer = v => { draw(); Net.submit(n, v); }; } }
     botPlay(); draw();
     const v = await Net.wait(s, n); if (id !== runId) return stale();
     if (req === r) { req = null; answer = null; sel = {}; } pend = null; k++; return structuredClone(v);
@@ -1725,16 +1743,18 @@ async function play(s, seat = 0) {
       if (s.net) return askOnline(p, r);
       const keepIt = v => { s.answers.push(v); k++; store.set('save', s); return structuredClone(v); };
       if (rush && p.out) return keepIt(null);
-      return new Promise(res => { req = r; answer = v => { draw(); res(keepIt(v)); }; sel = {}; draw(); });
+      return new Promise(res => { fx = {}; req = r; answer = v => { draw(); res(keepIt(v)); }; sel = {}; draw(); });
     },
     onEvent: async e => {
       if (id !== runId) return stale();
+      // Playing a card shows what it did to that fighter's Attack or Barrier.
+      let gain = null; for (const q of G.players) { const a = G.attackOf(q, null), b = G.barrierOf(q), o = was[q.i]; if (o && e.kind === 'play' && e.p === q.i) gain = a !== o[0] ? (a > o[0] ? '+' : '') + (a - o[0]) + ' Attack' : b !== o[1] ? (b > o[1] ? '+' : '') + (b - o[1]) + ' Barrier' : null; was[q.i] = [a, b]; }
       if (replaying) return;
       // Turn by turn: stop after an opponent so their whole turn can be read. Before your own turn the recap does this.
       const last = G.log.slice(0, -1).findLast(x => x.kind === 'turn');
       if (e.kind === 'turn' && !s.net && e.p !== my && last && last.p !== my && cfg.pace === 'Turn by turn' && !rush) { review = last.p; fx = {}; draw(); await sleep(0); review = null; if (id !== runId) return stale(); }
-      fx = e.amt && !e.s ? { [e.p]: '-' + e.amt } : e.kind === 'heal' ? { [e.p]: '+' + (e.text.match(/\d+/) || [''])[0] } : {};
-      if (!rush) { draw(); await sleep((e.quiet ? 250 : (WAIT[e.kind] || 700) + (e.card && e.p !== my ? 700 : 0)) * PACE[cfg.pace] * (s.net && s.answers.length > k ? .5 : 1)); }
+      fx = e.amt && !e.s ? { [e.p]: '-' + e.amt } : e.kind === 'heal' ? { [e.p]: '+' + (e.text.match(/\d+/) || [''])[0] } : gain ? { [e.p]: gain } : {};
+      if (!rush) { draw(); await sleep((e.quiet ? 250 : (gain ? 1100 : WAIT[e.kind] || 700) + (e.card && e.p !== my ? 700 : 0)) * PACE[cfg.pace] * (s.net && s.answers.length > k ? .5 : 1)); }
     } });
   if (!s.net) store.set('save', s);
   try { await G.run(); if (id !== runId) return; replaying = false; if (!s.net) store.set('save', null); save = null; record(); draw(); results(); }
