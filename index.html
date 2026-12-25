@@ -114,6 +114,17 @@ button.coin.on{outline:4px solid var(--hot);outline-offset:1px}
 .stance b{display:block;font-size:26px}
 .stance.back{background:repeating-linear-gradient(45deg,#6a2f45 0 8px,#5b2333 8px 16px)}
 .side.w .stance{outline:4px solid var(--hot)}
+/* the two beams in a Clash. --from and --to are where they meet; --age keeps redraws from restarting them */
+.beam{position:relative;height:30px;margin:2px 0 10px;overflow:hidden;border-radius:15px}
+.beam i{position:absolute;top:9px;height:12px;border-radius:6px;animation:var(--move,push) .55s cubic-bezier(.3,1.5,.6,1) var(--age) both,hum .16s linear var(--age) infinite alternate}
+.beam i:nth-child(1){left:0;width:var(--to);--c:color-mix(in srgb,var(--a) 62%,#fff)}
+.beam i:nth-child(2){right:0;width:calc(100% - var(--to));--c:color-mix(in srgb,var(--d) 62%,#fff);--move:pull}
+.beam i{background:linear-gradient(transparent,var(--c) 25%,#fff 42% 58%,var(--c) 75%,transparent);box-shadow:0 0 10px var(--c)}
+.beam u{position:absolute;top:50%;left:var(--to);width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(#fff 22%,#ffe08a 42%,transparent 70%);animation:meet .55s cubic-bezier(.3,1.5,.6,1) var(--age) both,spark .22s ease-in-out var(--age) infinite alternate}
+.beam.fire i{--move:fire}.beam.fire u{animation:pop .3s ease-out calc(var(--age) + .3s) both,spark .22s ease-in-out calc(var(--age) + .6s) infinite alternate}
+.beam.invaded{opacity:.35;filter:grayscale(1)}
+@keyframes push{from{width:var(--from)}}@keyframes pull{from{width:calc(100% - var(--from))}}@keyframes meet{from{left:var(--from)}}
+@keyframes fire{from{width:0}}@keyframes hum{to{transform:scaleY(1.35)}}@keyframes spark{from{transform:scale(.8)}to{transform:scale(1.2) rotate(20deg)}}@keyframes pop{from{opacity:0}}
 .vs{font:400 24px/1 'Alfa Slab One',Rockwell,serif;text-align:center}
 
 /* you */
@@ -1341,12 +1352,22 @@ function fighter(p, aims) {
       ${p.summons.length ? `<div class="sums">${p.summons.map(s => { const a = aims.find(t => t.s === s.id); return `<button class="sum ${a ? 'aim' : ''}" ${tip('card:' + s.key)} ${on(() => a ? a.go() : peek(s.key))}>${Art.summon(s.key)}<span><b>${CARDS[s.key].name}</b><br>${G.summonAtk(p, s)} Attack, ${s.hp} HP${s.spins ? ', spin ' + s.spins : ''}${CARDS[s.key].guardian ? '<br>Guardian' : ''}</span></button>`; }).join('')}</div>` : ''}
     </div></div>`;
 }
+// Two beams that meet in the middle while bids are secret, lean toward the weaker side at the reveal, then break through.
+// The screen redraws often, so it only animates when the meeting point really moves.
+let beam = {};
+function beams(c) {
+  const lead = c.a.power - c.d.power, end = c.stage === 'done' ? (c.winner === c.a.i ? 96 : 4) : c.stage === 'reveal' ? 50 + Math.max(-22, Math.min(22, lead * 5)) : 50;
+  if (beam.c !== c) beam = { c, from: null, to: end, t: performance.now() };
+  else if (beam.to !== end) beam = { c, from: beam.to, to: end, t: performance.now() };
+  const age = -(performance.now() - beam.t) | 0, col = f => CLASSES[f.p.cls].color;
+  return `<div class="beam ${beam.from === null ? 'fire' : ''} ${c.stage}" aria-hidden="true" style="--from:${beam.from ?? 50}%;--to:${end}%;--age:${age}ms;--a:${col(c.a)};--d:${col(c.d)}"><i></i><i></i><u></u></div>`;
+}
 function stage() {
   const l = G.log.filter(e => !e.quiet), c = G.clash; let h = '';
   if (c) {
     const shown = ['reveal', 'done', 'invaded'].includes(c.stage);
     const side = (f, r) => `<div class="side ${r} ${c.stage === 'done' && c.winner === f.i ? 'w' : ''}"><div class="stance ${shown ? '' : 'back'}">${shown ? `${f.stance}<b>${f.power}</b>` : ''}</div><div><b>${f.p.me ? 'You' : f.p.name}</b><br><span class="pips">${shown ? [...f.bids, ...(f.back || []), ...f.ghost].map(e => coin(e)).join('') || 'No bid' : ''}</span></div></div>`;
-    h = `<div class="clash">${side(c.a, '')}<div class="vs">Clash</div>${side(c.d, 'r')}</div>`;
+    h = `<div class="clash">${side(c.a, '')}<div class="vs">Clash</div>${side(c.d, 'r')}</div>${beams(c)}`;
   }
   // While a turn runs, list what has happened in it. On your own turn, sum up what the others did first.
   const all = G.log, now = all.at(-1), mine = G.cur === my, mark = i => all.reduce((n, e, k) => e.kind === 'turn' && (i === undefined || e.p === i) ? [...n, k] : n, []);
