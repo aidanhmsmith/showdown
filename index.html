@@ -249,7 +249,7 @@ const CARDS = {
   overtime: c('Overtime', 'Contract', 1, '-10 Attack for your next 3 turns. After that, +20 Attack for the rest of the game.'),
   talent: c('One Time Talent', 'Contract', 1, 'Play an Ability from your hand for free right now. Every other Ability you play costs double.'),
   mutual: c('Mutually Assured', 'Contract', 0, 'Write a deal with another player that both of you can keep. It lasts 3 rounds. Whoever breaks it drops to 0 HP. Both must sign, or this returns to your hand.'),
-  blood: c('Blood Price', 'Contract', 0, "At the start of each of your turns, lose 5 HP and draw 1 extra energy. You can't refuse."),
+  blood: c('Blood Price', 'Contract', 0, "At the start of each of your turns, lose 10 HP and draw 1 extra energy. You can't refuse."),
   glass: c('Glass Cannon', 'Contract', 1, '+20 Attack. Every hit you take deals 5 more.'),
   quick: c('Quick Reaction', 'Reaction', 0, 'When you are attacked, play an Ability or Barrier from your hand right now for 1 less energy.'),
   ultreact: c('Ultimate Reaction', 'Reaction', 0, 'When any player uses a class Ultimate, clash with them. If you win, the Ultimate is cancelled and still counts as used. If you lose, it goes ahead.'),
@@ -319,7 +319,7 @@ const CARDS = {
 };
 // Cards still being tried out. The label only shows on screen.
 for (const k in CARDS) if (CARDS[k].cls || ['cleaver', 'spear', 'bastion', 'aegis', 'overdrive', 'after', 'phantom', 'titan', 'trance', 'dragon', 'phoenix', 'tower', 'pact', 'allin', 'absolute'].includes(k)) CARDS[k].test = 'Test card';
-CARDS.revolver.test = 'Test change';
+CARDS.revolver.test = CARDS.blood.test = 'Test change';
 // Techniques: two cards that awaken something extra while both are in play.
 // atk, bar and edge last while the pair is together. all, heal, cards and energy happen once per game, when it awakens.
 const TECHS = [
@@ -931,7 +931,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       const n = 10 * (G.round - 11); await damage(p, n, null, 'sudden death'); if (p.hp <= 0) p.lastBy = null; await settle(); if (p.out || G.winner !== null) return;
     }
     let en = 1 + (p.cls === 'Specialist' && p.level >= 2 ? 1 : 0) + (attr(p, 'conduit') ? 1 : 0), cd = 1, sets = setLimit(p);
-    if (con(p, 'blood')) { if (!p.immortal) { p.hp = Math.max(0, p.hp - 5); p.lastBy = null; await say(you(p, 'pay') + ' 5 HP to Blood Price.', { kind: 'damage', p: p.i, amt: 5 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; } en++; }
+    if (con(p, 'blood')) { if (!p.immortal) { p.hp = Math.max(0, p.hp - 10); p.lastBy = null; await say(you(p, 'pay') + ' 10 HP to Blood Price.', { kind: 'damage', p: p.i, amt: 10 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; } en++; }
     if (con(p, 'bond') && !p.summons.length && !p.immortal) { p.hp = Math.max(0, p.hp - 10); p.lastBy = null; await say(you(p, 'pay') + ' 10 HP to Alpha Bond: no summons.', { kind: 'damage', p: p.i, amt: 10 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; }
     // Rules Lawyer needs somebody to catch: CPUs sometimes cheat while a person has it in play.
     const judge = p.human ? null : P.find(q => q.human && !q.out && abil(q) === 'lawyer');
@@ -1096,7 +1096,7 @@ function cardScore(G, p, card, x) {
   if (d.type === 'Contract') {
     if (k === 'talent') return p.hand.some(h => CARDS[h.key].type === 'Ability' && CARDS[h.key].cost >= 2) && !p.ability ? 11 : -5;
     if (k === 'mutual') return foes.length > 1 ? 5 : -5;
-    return { tank: 24 - (p.ability ? abilVal(G.abil(p)) : 0) - p.attributes.length * 6 - (p.cls === 'Specialist' ? 8 : 0), overtime: G.round <= 3 ? 9 : 0, blood: p.hp > 60 && G.round <= 4 ? 5 : -5, glass: 13 * s.atk - (p.hp < 40 ? 9 : 0) }[k] ?? tryOn(G, p, card).atk * s.atk + extra(p, k, foes, s);
+    return { tank: 24 - (p.ability ? abilVal(G.abil(p)) : 0) - p.attributes.length * 6 - (p.cls === 'Specialist' ? 8 : 0), overtime: G.round <= 3 ? 9 : 0, blood: p.hp > 70 && G.round <= 3 && p.cls !== 'Specialist' ? 4 : -5, glass: 13 * s.atk - (p.hp < 40 ? 9 : 0) }[k] ?? tryOn(G, p, card).atk * s.atk + extra(p, k, foes, s);
   }
   return -9;
 }
@@ -1329,7 +1329,7 @@ window.Help = {
    public server only introduces them. The room's creator keeps the official list of moves. Every screen runs
    the same game from the same seed and that list, so only choices travel. Game rules live in engine.js. */
 window.Net = (() => {
-  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 3, LOST = 20000;
+  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 4, LOST = 20000;
   const { CLASSES } = Showdown, ALL = Object.keys(CLASSES), STY = Object.keys(ShowdownCPU.STYLES);
   const get = k => { try { return JSON.parse(localStorage.getItem('showdown.' + k)); } catch { return null; } };
   const put = (k, v) => { try { v ? localStorage.setItem('showdown.' + k, JSON.stringify(v)) : localStorage.removeItem('showdown.' + k); } catch {} };
@@ -1476,7 +1476,7 @@ window.Net = (() => {
 <script>
 {
 const { CARDS, TECHS, CLASSES, STANCES, DEALS, create, sum } = Showdown, { STYLES } = ShowdownCPU;
-const VERSION = 3, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
+const VERSION = 4, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
 const PACE = { 'Turn by turn': 1.4, Relaxed: 1.8, Normal: 1, Fast: .4 }, WAIT = { attack: 900, clash: 900, reveal: 1900, result: 1500, damage: 800, big: 1300, ult: 1300, ko: 1500, level: 1000, dice: 1000, play: 850, turn: 550, block: 900, tech: 2000, heal: 600, win: 600 };
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('showdown.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('showdown.' + k, JSON.stringify(v)); } catch {} } };
