@@ -270,7 +270,7 @@ const CARDS = {
   dragon: c('Elder Dragon', 'Summon', 6, '35 Attack, 50 HP.', { atk: 35, hp: 50 }),
   phoenix: c('Storm Phoenix', 'Summon', 5, '20 Attack, 25 HP. The first time it falls, it returns at full HP.', { atk: 20, hp: 25 }),
   tower: c('Siege Tower', 'Summon', 5, '15 Attack, 50 HP. Guardian.', { atk: 15, hp: 50, guardian: true }),
-  pact: c("Dragon's Pact", 'Contract', 4, "+30 Attack. You can't choose Defend.", { atk: 30 }),
+  pact: c("Dragon's Pact", 'Contract', 4, "Binds you. Gain: +30 Attack. Price: you can't choose Defend, and nothing can heal you.", { atk: 30 }),
   allin: c('All In', 'Reaction', 3, 'After stances are revealed in your Clash: +5 Power.', { plus: 5 }),
   absolute: c('Absolute Defense', 'Reaction', 3, 'When you would take a hit, it deals 0 instead.'),
   // Class cards: one of each, in a small deck only that class can draw from.
@@ -279,14 +279,14 @@ const CARDS = {
   adren: c('Adrenaline', 'Attribute', 2, '+10 Attack. When you win a Clash, heal 10.', { cls: 'Brawler', atk: 10 }),
   jaw: c('Iron Jaw', 'Attribute', 2, '+5 Attack. When you lose a Clash, the hit deals 15 less.', { cls: 'Brawler', atk: 5 }),
   rage: c('Boiling Rage', 'Ability', 2, '+10 Attack. +5 more for each Clash you have won this game, up to +25 more.', { cls: 'Brawler' }),
-  belt: c('Championship Belt', 'Contract', 2, '+15 Attack. When you win a Clash, draw 1 card.', { cls: 'Brawler', atk: 15 }),
+  belt: c('Championship Belt', 'Contract', 2, "Binds you and a rival you name. Gain: +15 Attack. Price: you must each contest the other's attacks whenever you can. Whoever wins a Clash between you draws 1 card.", { cls: 'Brawler', atk: 15 }),
   champ: c('Knockout Artist', 'Ability', 5, '+30 Attack. +1 Power in every Clash.', { cls: 'Brawler', atk: 30 }),
   wraps: c("Fighter's Wraps", 'Barrier', 3, 'Barrier 10. +10 Attack.', { cls: 'Brawler', barrier: 10, atk: 10 }),
   wisp: c('Guiding Wisp', 'Summon', 2, '5 Attack, 15 HP. Guardian. When it falls, you heal 15.', { cls: 'Spirit', atk: 5, hp: 15, guardian: true }),
   scythe: c('Soul Scythe', 'Weapon', 3, '+15 Attack. When your attack damages a player, heal 5.', { cls: 'Spirit', atk: 15 }),
   ember: c('Last Ember', 'Attribute', 2, '+20 Attack while you have 50 HP or less.', { cls: 'Spirit' }),
   shroud: c('Grave Shroud', 'Barrier', 2, 'Barrier 5. Barrier 15 instead while you have 50 HP or less.', { cls: 'Spirit', barrier: 5 }),
-  vow: c("Martyr's Vow", 'Contract', 2, "When a player's attack damages you, they take 10.", { cls: 'Spirit' }),
+  vow: c("Martyr's Vow", 'Contract', 3, "Binds you. Gain: when a player's attack damages you, they take 10. Price: you can't contest attacks.", { cls: 'Spirit' }),
   flame: c('Eternal Flame', 'Attribute', 5, 'Heal 10 at the end of your turn.', { cls: 'Spirit' }),
   veng: c('Vengeful Spirit', 'Ability', 4, '+5 Attack for every 15 HP you are missing, up to +30.', { cls: 'Spirit' }),
   reaper: c('Pale Reaper', 'Summon', 5, '20 Attack, 35 HP. When it damages a target, heal 10.', { cls: 'Spirit', atk: 20, hp: 35 }),
@@ -297,7 +297,7 @@ const CARDS = {
   hide: c('Beast Hide', 'Barrier', 3, 'Barrier 5 for each summon you control.', { cls: 'Summoner', barrier: 0 }),
   lash: c("Tamer's Lash", 'Weapon', 2, '+5 Attack for each summon you control.', { cls: 'Summoner' }),
   hydra: c('Marsh Hydra', 'Summon', 5, '15 Attack, 40 HP. Heals to full at the end of your turn.', { cls: 'Summoner', atk: 15, hp: 40 }),
-  bond: c('Alpha Bond', 'Contract', 1, 'When one of your summons falls, heal 10 and draw 1 card.', { cls: 'Summoner' }),
+  bond: c('Alpha Bond', 'Contract', 1, 'Binds you. Gain: when one of your summons falls, heal 10 and draw 1 card. Price: if you start your turn with no summons, lose 10 HP.', { cls: 'Summoner' }),
   focus: c('Focus Crystal', 'Attribute', 2, '+5 Attack for each other Attribute you have in play.', { cls: 'Specialist' }),
   conduit: c('Energy Conduit', 'Attribute', 4, 'Draw 1 extra energy at the start of your turn.', { cls: 'Specialist' }),
   lance: c('Arc Lance', 'Ability', 5, '+5 Attack for each energy on your board, whatever its value.', { cls: 'Specialist' }),
@@ -305,7 +305,7 @@ const CARDS = {
   siphon: c('Mind Siphon', 'Ability', 3, '+5 Attack. When your attack damages a player, they lose 1 energy from hand at random and you draw 1.', { cls: 'Specialist', atk: 5 }),
   notes: c('Field Notes', 'Attribute', 2, 'When played, draw 1 card.', { cls: 'Specialist' }),
   nova: c('Supernova', 'Ability', 6, '+20 Attack. When your attack damages a player, every other opponent takes 10.', { cls: 'Specialist', atk: 20 }),
-  core: c('Unstable Core', 'Contract', 4, 'Abilities and Attributes cost you 1 less, minimum 1.', { cls: 'Specialist' }),
+  core: c('Unstable Core', 'Contract', 4, "Binds the whole game. Gain: your Abilities and Attributes cost 2 less, minimum 1. Price: everyone else's cost 1 less too, minimum 1.", { cls: 'Specialist' }),
   moon: c('Moon Blade', 'Weapon', 2, '+10 Attack. +20 instead if you have another Weapon in play.', { cls: 'Weapon Master' }),
   breaker: c('Sword Breaker', 'Weapon', 3, '+15 Attack. When you win a Clash, the loser discards a Weapon in play at random.', { cls: 'Weapon Master', atk: 15 }),
   axe: c("Executioner's Axe", 'Weapon', 4, '+25 Attack. +40 instead against a player with 40 HP or less.', { cls: 'Weapon Master' }),
@@ -313,7 +313,7 @@ const CARDS = {
   sheath: c('Quickdraw Sheath', 'Attribute', 1, '+5 Attack. When you play a Weapon, draw 1 card.', { cls: 'Weapon Master', atk: 5 }),
   dance: c('Blade Dance', 'Ability', 3, '+10 Attack. With 2 or more Weapons in play, +1 Power in every Clash.', { cls: 'Weapon Master', atk: 10 }),
   crossed: c('Crossed Blades', 'Barrier', 2, '+5 Attack. Barrier 5 for each Weapon you have in play.', { cls: 'Weapon Master', barrier: 0, atk: 5 }),
-  arsenal: c('Living Arsenal', 'Contract', 3, 'Hold up to 3 Weapons. +10 Attack.', { cls: 'Weapon Master', atk: 10 }),
+  arsenal: c('Living Arsenal', 'Contract', 3, "Binds you. Gain: hold up to 3 Weapons, and +15 Attack. Price: discard your Barrier, and you can't play any more.", { cls: 'Weapon Master', atk: 15 }),
   sword: c('Training Sword', 'Weapon', 0, '+10 Attack.', { token: true }),
   imp: c('Imp', 'Summon', 0, '5 Attack, 10 HP.', { atk: 5, hp: 10, token: true }),
 };
@@ -398,6 +398,8 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   const techs = p => TECHS.filter(t => holds(p, t.a) && holds(p, t.b));
   const techSum = (p, k) => TECHS.reduce((n, t) => n + (t.fx[k] && holds(p, t.a) && holds(p, t.b) ? t.fx[k] : 0), 0);
   const con = (p, k) => p.contract && p.contract.key === k;
+  // Championship Belt: these two must contest each other whenever they can.
+  const titleMatch = (p, q) => con(p, 'belt') && p.contract.with === q.i ? p : con(q, 'belt') && q.contract.with === p.i ? q : null;
   const wpSlots = p => con(p, 'arsenal') ? 3 : p.cls === 'Weapon Master' ? 2 : 1;
   const smSlots = p => p.cls === 'Summoner' ? 3 : 1;
   const windVal = n => [0, 10, 25, 50][n];
@@ -463,7 +465,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (freeNow(p)) return 0;
     let n = d.cost;
     if (d.type === 'Ability' && con(p, 'talent')) n *= 2;
-    if ((d.type === 'Ability' || d.type === 'Attribute') && con(p, 'core')) n = Math.max(1, n - 1);
+    if ((d.type === 'Ability' || d.type === 'Attribute') ) { const c = P.find(q => !q.out && con(q, 'core')); if (c) n = Math.max(1, n - (c === p ? 2 : 1)); }
     if (d.type === 'Summon' && p.cls === 'Summoner') n = Math.max(1, n - 1);
     if (d.type === 'Weapon' && p.cls === 'Weapon Master' && p.level >= 2) n = Math.max(1, n - 1);
     return n;
@@ -484,6 +486,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     const d = CARDS[card.key];
     if (d.type === 'Reaction') return 'Reactions are played when their moment comes up';
     if ((d.type === 'Ability' || d.type === 'Attribute') && con(p, 'tank')) return 'True Tank: no more Abilities or Attributes';
+    if (d.type === 'Barrier' && con(p, 'arsenal')) return 'Living Arsenal: no more Barriers';
     if (d.type === 'Contract' && p.contract) return 'You already have a Contract, and it is permanent';
     if (card.key === 'talent' && !p.hand.some(h => CARDS[h.key].type === 'Ability')) return 'You need an Ability in hand';
     if (card.key === 'mutual' && card.askedTurn === G.turnNo) return 'Already turned down this turn';
@@ -537,7 +540,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   const scrap = (p, card) => { takeOut(p, card); toPile(card); };
   function fromHand(p, id) { const i = p.hand.findIndex(h => h.id === id); if (i < 0) throw Error('card not in hand'); return p.hand.splice(i, 1)[0]; }
   function loseEnergy(p) { if (!p.energy.length) return false; G.epile.push(p.energy.splice(Math.floor(rng() * p.energy.length), 1)[0]); return true; }
-  const heal = (p, n) => { if (p.out || p.immortal) return 0; const h = Math.max(0, Math.min(n, p.maxHp - p.hp)); p.hp += h; p.stats.healed += h; return h; };
+  const heal = (p, n) => { if (p.out || p.immortal || con(p, 'pact')) return 0; const h = Math.max(0, Math.min(n, p.maxHp - p.hp)); p.hp += h; p.stats.healed += h; return h; };
 
   // ---------- levels ----------
   async function levels(p) {
@@ -724,7 +727,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     await levels(p);
     if (abil(p) === 'countdown') await tick(p, 'win');
     if (attr(p, 'adren') && heal(p, 10)) await say(you(p, 'heal') + ' 10 from Adrenaline.', { kind: 'heal', p: p.i });
-    if (con(p, 'belt') && drawCard(p)) await say(you(p, 'draw') + ' 1 card from Championship Belt.', { p: p.i });
+    if (titleMatch(p, q) && drawCard(p)) await say(you(p, 'draw') + ' 1 card from the title match.', { p: p.i });
     if (wields(p, 'breaker') && q.weapons.length) { const t = q.weapons[Math.floor(rng() * q.weapons.length)]; scrap(q, t); await say(you(p, 'break') + ' ' + CARDS[t.key].name + ' with Sword Breaker.', { kind: 'big', p: p.i }); }
     if (wields(p, 'whip') && loseEnergy(q)) await say(you(q, 'lose') + ' 1 energy to Chain Whip.', { p: q.i });
     if (w.stance === 'Guard' && p.barrier && p.barrier.key === 'buckler') { drawCard(p); await say(you(p, 'draw') + ' 1 card from Buckler.', { p: p.i }); }
@@ -753,19 +756,19 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       let contest = false, moved = false;
       for (;;) {
         const qr = d.hand.find(h => h.key === 'quick');
-        const quick = !qr || con(d, 'tank') && !d.hand.some(h => CARDS[h.key].type === 'Barrier') ? [] : d.hand.filter(h => ['Ability', 'Barrier'].includes(CARDS[h.key].type) && !(con(d, 'tank') && CARDS[h.key].type === 'Ability') && canPay(d, Math.max(0, cost(d, h) - 1))).map(h => h.id);
+        const quick = !qr || con(d, 'tank') && !d.hand.some(h => CARDS[h.key].type === 'Barrier') ? [] : d.hand.filter(h => ['Ability', 'Barrier'].includes(CARDS[h.key].type) && !(con(d, 'tank') && CARDS[h.key].type === 'Ability') && !(con(d, 'arsenal') && CARDS[h.key].type === 'Barrier') && canPay(d, Math.max(0, cost(d, h) - 1))).map(h => h.id);
         const warpTo = abil(d) === 'warp' && canPay(d, 1) && !warped.has(d.i)
           ? [...alive().filter(q => q !== d && q !== o.by && !q.immortal).map(q => ({ p: q.i, s: null })), ...alive().flatMap(q => q.summons.filter(s => s !== o.summon).map(s => ({ p: q.i, s: s.id })))] : null;
-        const canContest = o.contestable && d.energy.length > 0 && !d.immortal;
+        const canContest = o.contestable && d.energy.length > 0 && !d.immortal && !con(d, 'vow'), must = canContest && !dealWith(d, o.by, 'nocontest') && !!titleMatch(d, o.by);
         if (!quick.length && !warpTo && !canContest) break;
-        const r = await decide(d, { type: 'react', by: o.by.i, summon: o.summon ? o.summon.key : null, raw: o.val(d), dmg: preview(d, o.val(d), { halve, pierce: o.pierce }), quick, warpTo, canContest, deal: !!dealWith(d, o.by, 'nocontest'), myAtk: attackOf(d, o.by) });
+        const r = await decide(d, { type: 'react', by: o.by.i, summon: o.summon ? o.summon.key : null, raw: o.val(d), dmg: preview(d, o.val(d), { halve, pierce: o.pierce }), quick, warpTo, canContest, must, deal: !!dealWith(d, o.by, 'nocontest'), myAtk: attackOf(d, o.by) });
         if (r.a === 'quick') { toPile(fromHand(d, qr.id)); d.stats.played.push('quick'); await playCard(d, r.card, { quick: true, replace: r.replace }); if (d.out || o.by.out || G.winner !== null || (o.summon && !o.by.summons.includes(o.summon))) return; continue; }
         if (r.a === 'warp' && warpTo) {
           pay(d, 1); warped.add(d.i);
           if (!warpTo.length) { halve = true; await say(you(d, 'warp') + ' space. With nowhere to send it, the hit is halved.', { kind: 'block', p: d.i }); continue; }
           ref = r.t; const q = P[ref.p]; await say(you(d, 'warp') + ' the attack to ' + (ref.s ? poss(q) + ' ' + CARDS[q.summons.find(s => s.id === ref.s).key].name : nm(q)) + '.', { kind: 'big', p: d.i }); moved = true; break;
         }
-        contest = r.a === 'contest' && canContest; break;
+        contest = must || r.a === 'contest' && canContest; break;
       }
       if (moved) continue;
       if (o.contestable) d.stats.attacked++;
@@ -841,6 +844,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       if (!(await decide(q, { type: 'deal', from: p.i, kind: o.deal }))) { card.askedTurn = G.turnNo; await say(you(q, 'refuse') + ' to sign. The card returns to ' + poss(p) + ' hand.', { p: q.i }); return; }
       G.deals.push({ a: p.i, b: q.i, kind: o.deal, until: G.round + 3 }); await say(you(q, 'sign') + '. Whoever breaks it drops to 0 HP.', { kind: 'big', p: q.i });
     }
+    if (card.key === 'belt' && (!P[o.with] || o.with === p.i || P[o.with].out)) throw Error('name a rival');
     const spent = n ? sum(pay(p, n)) : 0;
     fromHand(p, id); delete card.askedTurn;
     const rep = mustReplace(p, card);
@@ -850,11 +854,12 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (d.type === 'Ability') { p.ability = card; p.played.mind++; }
     if (d.type === 'Attribute') { p.attributes.push(card); p.played.mind++; }
     if (d.type === 'Barrier') p.barrier = card;
-    if (d.type === 'Contract') { p.contract = card; card.t = 0; }
+    if (d.type === 'Contract') { p.contract = card; card.t = 0; if (card.key === 'belt') card.with = o.with; if (card.key === 'arsenal' && p.barrier) scrap(p, p.barrier); }
     if (d.type === 'Summon') { card.hp = card.maxHp = card.key === 'stampede' ? 10 * x + (p.cls === 'Summoner' ? 10 : 0) : d.hp; card.fresh = true; card.t = 0; p.summons.push(card); p.played.Summon++; }
     const queen = card.key === 'impqueen' && p.summons.length < smSlots(p); if (queen) p.summons.push({ ...newCard('imp'), hp: 10, maxHp: 10, t: 0, fresh: true });
     p.stats.cards++; p.stats.played.push(card.key);
     await say(you(p, 'play') + ' ' + d.name + (n ? ' for ' + spent + ' energy' : ' for free') + (spent > n ? ' (cost ' + n + ', the extra ' + (spent - n) + ' is lost)' : '') + '.', { kind: 'play', p: p.i, card: card.key });
+    if (card.key === 'belt') await say(you(p, 'name') + ' ' + nm(P[card.with]) + ' as ' + (p.me ? 'your' : 'their') + ' rival. They must contest each other.', { kind: 'big', p: p.i });
     if (card.key === 'hearty') { p.poisoned = false; const h = heal(p, 15); if (h) await say(you(p, 'heal') + ' ' + h + '.', { kind: 'heal', p: p.i }); }
     if (card.key === 'titan') { p.maxHp += 30; heal(p, 30); }
     if (card.key === 'notes') drawCard(p);
@@ -927,6 +932,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     }
     let en = 1 + (p.cls === 'Specialist' && p.level >= 2 ? 1 : 0) + (attr(p, 'conduit') ? 1 : 0), cd = 1, sets = setLimit(p);
     if (con(p, 'blood')) { if (!p.immortal) { p.hp = Math.max(0, p.hp - 5); p.lastBy = null; await say(you(p, 'pay') + ' 5 HP to Blood Price.', { kind: 'damage', p: p.i, amt: 5 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; } en++; }
+    if (con(p, 'bond') && !p.summons.length && !p.immortal) { p.hp = Math.max(0, p.hp - 10); p.lastBy = null; await say(you(p, 'pay') + ' 10 HP to Alpha Bond: no summons.', { kind: 'damage', p: p.i, amt: 10 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; }
     // Rules Lawyer needs somebody to catch: CPUs sometimes cheat while a person has it in play.
     const judge = p.human ? null : P.find(q => q.human && !q.out && abil(q) === 'lawyer');
     if (judge && rng() < 0.35) { p.slip = ['energy', 'card', 'set'][Math.floor(rng() * 3)]; if (p.slip === 'energy') en++; if (p.slip === 'card') cd++; if (p.slip === 'set') sets++; }
@@ -999,7 +1005,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     }
     G.phase = 'Over'; return G;
   }
-  Object.assign(G, { run, edge, vsSummon, classLeft, alive, abil, attr, wields, con, inPlay, holds, techs, attackOf, attackParts, summonAtk, barrierOf, preview, guardian, cost, payment, canPay, blocked, mustReplace, dealWith, dealOf, targets, ultBlocked, blades, stancesFor, wpSlots, smSlots, IN_PLACE });
+  Object.assign(G, { run, edge, titleMatch, vsSummon, classLeft, alive, abil, attr, wields, con, inPlay, holds, techs, attackOf, attackParts, summonAtk, barrierOf, preview, guardian, cost, payment, canPay, blocked, mustReplace, dealWith, dealOf, targets, ultBlocked, blades, stancesFor, wpSlots, smSlots, IN_PLACE });
   return G;
 }
 root.Showdown = { CARDS, TECHS, CLASSES, STANCES, DEALS, create, ceil5, sum };
@@ -1059,7 +1065,7 @@ function tryOn(G, p, card) {
 const wv = k => ({ hammer: 20, stick: 13, blade: 12, whip: 12, sword: 10, revolver: 8, daggers: 8, parry: 7, axe: 27, moon: 14, lash: 9, breaker: 14 })[k] ?? CARDS[k].atk;
 // Worth beyond plain Attack and Barrier, for the newer cards.
 const extra = (p, k, foes, s) => ({ after: 15 * s.atk, phantom: 11 * s.def, champ: 5, dance: p.weapons.length > 1 ? 4 : 1, siphon: 6, nova: 5 * (foes.length - 1), lance: 5, rage: 3, veng: 4, titan: 20, trance: 4, adren: 9, jaw: 10, ember: p.hp > 50 ? 5 : 0, flame: 15 * s.def, whistle: 4 * p.summons.length + 3, feast: 4 * p.summons.length + 1,
-  conduit: early(p) ? 11 : 6, notes: 4, forge: 2, sheath: 5, focus: 2, vow: 9, bond: 5 + 4 * p.summons.length, belt: 6, arsenal: 14, core: 6, pact: -2 }[k] ?? 0);
+  conduit: early(p) ? 11 : 6, notes: 4, forge: 2, sheath: 5, focus: 2, vow: 8 - p.energy.length, bond: p.summons.length ? 3 + 4 * p.summons.length : -8, belt: 2, arsenal: 13 - (p.barrier ? 8 : 3), core: 7 - foes.length, pact: -6 - (p.cls === 'Spirit' ? 5 : 0) - (['flame', 'regen', 'adren'].some(a => p.attributes.some(c => c.key === a)) ? 6 : 0) }[k] ?? 0);
 const early = p => p.hp > 50;
 function cardScore(G, p, card, x) {
   const s = st(p), k = card.key, d = CARDS[k], foes = G.alive().filter(q => q !== p), miss = p.maxHp - p.hp;
@@ -1139,7 +1145,7 @@ function rateTarget(G, p, t, atk, o = {}) {
   if (s.mode === 'weak') v += (120 - q.hp) * .12;
   if (s.mode === 'random') v += G.rng() * 18;
   if (s.mode === 'value') v += (100 - q.hp) * .05 - q.energy.length * 1.2;
-  if (!o.chip && q.energy.length) v -= G.attackOf(q, p) * .18;
+  if (!o.chip && G.con(q, 'vow')) v -= 5; else if (!o.chip && q.energy.length) v -= G.attackOf(q, p) * .18;
   if (['shock', 'poison'].some(k => G.attr(q, k))) v -= 3;
   if (q.link === p.i) v -= 15;
   return v + G.rng() * 4;
@@ -1152,7 +1158,7 @@ function decide(p, r, G) {
     case 'draw': return p.hand.length > 1 && G.rng() < .35 ? 'main' : 'class';
     case 'set': {
       if (r.why === 'charge' && p.board.length >= 4) return null;
-      const need = Math.max(0, ...p.hand.map(h => { const d = CARDS[h.key]; return d.type === 'Reaction' ? d.cost : d.cost === 'X' ? 3 : G.con(p, 'tank') && ['Ability', 'Attribute'].includes(d.type) ? 0 : d.type === 'Contract' && p.contract ? 0 : G.cost(p, h); }), p.level === 3 && !p.ultUsed ? root.Showdown.CLASSES[p.cls].cost : 0);
+      const need = Math.max(0, ...p.hand.map(h => { const d = CARDS[h.key]; return d.type === 'Reaction' ? d.cost : d.cost === 'X' ? 3 : G.con(p, 'tank') && ['Ability', 'Attribute'].includes(d.type) ? 0 : d.type === 'Contract' && p.contract || d.type === 'Barrier' && G.con(p, 'arsenal') ? 0 : G.cost(p, h); }), p.level === 3 && !p.ultUsed ? root.Showdown.CLASSES[p.cls].cost : 0);
       const have = sum(p.board), sorted = [...p.energy].sort((a, b) => a.v - b.v);
       if (have >= need + 1 && have >= 3) return p.energy.length > 4 ? sorted[0].id : null;
       if (p.energy.length === 1 && G.round > 2 && have >= 2 && G.rng() < .5) return null;
@@ -1171,6 +1177,7 @@ function decide(p, r, G) {
         const b = top(r.warpTo.filter(t => t.p !== p.i || t.s), t => t.s ? (t.p === p.i ? -G.summonAtk(p, G.players[t.p].summons.find(z => z.id === t.s)) : 14) : Math.min(r.raw, 40) + G.rng() * 5);
         if (b && b.v > -8) return { a: 'warp', t: b.x };
       }
+      if (r.must) return { a: 'contest' };
       if (r.canContest && !r.deal) {
         const plan = planClash(G, p, G.players[r.by], { attacker: false, myAtk: r.myAtk, oppAtk: r.raw, min: 1, stances: G.stancesFor(p) });
         if (plan && plan.ev + s.contest > -r.dmg - (r.dmg >= p.hp ? 60 : 0)) return { a: 'contest' };
@@ -1207,6 +1214,7 @@ function main(G, p, s, foes) {
     const o = { a: 'play', card: b.card.id }; if (b.x) o.x = b.x;
     const rep = G.mustReplace(p, b.card); if (rep.length > 1) o.replace = weakest(G, p, rep).id;
     if (b.card.key === 'talent') o.pick = top(p.hand.filter(h => CARDS[h.key].type === 'Ability'), h => cardScore(G, p, h) + CARDS[h.key].cost).x.id;
+    if (b.card.key === 'belt') o.with = top(foes, q => -q.energy.length * 4 - G.attackOf(q, p) * .3).x.i;
     if (b.card.key === 'mutual') { o.with = top(foes, q => G.attackOf(q, p)).x.i; o.deal = foes.length > 1 ? 'truce' : 'noult'; }
     return o;
   }
@@ -1287,15 +1295,15 @@ window.Help = {
     tank: 'Best if you have no Ability or Attributes to lose.', overtime: 'Play it early: weak for three turns, strong for the rest.', talent: 'Use it on an expensive Ability.', mutual: 'A truce buys you time against the scariest opponent.', blood: 'More energy, paid for in HP every turn.', glass: 'A big boost if you plan to finish fast.',
     quick: 'Lets you answer an attack with a Barrier or Ability you have not played yet.', ultreact: 'Keep some energy in hand to bid with, or you cannot use it.', invade: 'Rescues a Clash you are losing, or spoils someone else\'s. Keep 1 on your board.', secondwind: 'Bid big without fear. Keep 1 on your board.', redline: 'Turns a narrow loss into a win. Keep 1 on your board.', sidestep: 'Save it for a heavy hit. Keep 1 on your board.',
     cleaver: 'Plain and heavy. Worth two or three turns of saving.', spear: 'Best with 3 or 4 players, where every hit spreads.', bastion: 'Takes 15 off every hit. Also keeps your summons alive.', aegis: 'The best wall you can still attack from, if you live long enough to afford it.', overdrive: 'The biggest flat Attack of any shared Ability.', after: 'The extra 20 lands even if you lose the Clash.', phantom: 'Strongest one on one, where you take fewer hits between turns.', titan: 'Never wasted, even at full HP, because your maximum goes up too.', trance: 'Hits harder and wins close Clashes.',
-    dragon: 'The most expensive card. It wins games if nobody deals with it.', phoenix: 'Opponents have to beat it twice.', tower: 'Buys you two or three turns of safety.', pact: 'A better Glass Cannon if you never planned to Defend.', allin: 'Keep 3 on your board and bluff with a small bid.', absolute: 'Keep 3 on your board for the hit that would finish you.',
-    brass: 'Overpower is your stance. This makes it better.', haymaker: 'Commit to Overpower, then add this if you are behind.', adren: 'Turns every Clash you win into a small heal.', jaw: 'Lets you contest more often without fearing the loss.', rage: 'Counts Clashes you won before playing it too.', belt: 'Play it early and keep picking fights.', champ: 'Your finisher. Save for it once you are winning Clashes.', wraps: 'Defence that does not slow you down.',
-    wisp: 'Protects you, then heals you when it dies.', scythe: 'Steady damage that keeps you going.', ember: 'You want to be hurt. This is why.', shroud: 'Turns into a real wall when you are low.', vow: 'Makes attacking you expensive.', flame: 'Outlast everyone. Combine it with a Barrier.', veng: 'At 30 HP you hit for 30 more.', reaper: 'Hurts them and heals you every turn.',
-    whistle: 'Better with every summon you have.', matriarch: 'Protect her, and the whole pack hits harder.', impqueen: 'Two bodies for one card.', feast: 'With 3 summons that is up to 15 HP a turn.', hide: 'Up to Barrier 15 with a full pack.', lash: 'Up to +15, so you can attack beside your pack.', hydra: 'Has to be killed in one turn.', bond: 'Losing cheap summons starts to feel good.',
-    focus: 'Worth +10 with all three Attribute slots full.', conduit: 'Pays for itself if you play it early.', lance: 'Fill your board and do not spend it: up to +25.', prism: 'Keep 3 energy on your board and it stays strong.', siphon: 'Leaves them short for the next Clash.', notes: 'Replaces itself and moves you toward Domain.', nova: 'One attack, everybody hurts.', core: 'Play it before your big Abilities.',
-    moon: 'A second Weapon doubles it.', breaker: 'Win one Clash and disarm them.', axe: 'Keep it for the finish.', forge: 'Up to +15 with Living Arsenal.', sheath: 'Play it before your Weapons.', dance: 'Fight with two Weapons and win the close ones.', crossed: 'Your Weapons defend you too.', arsenal: 'Opens a third Weapon slot. Thousand Blades loves it.',
+    dragon: 'The most expensive card. It wins games if nobody deals with it.', phoenix: 'Opponents have to beat it twice.', tower: 'Buys you two or three turns of safety.', pact: 'Huge damage, but every hit you take is there to stay.', allin: 'Keep 3 on your board and bluff with a small bid.', absolute: 'Keep 3 on your board for the hit that would finish you.',
+    brass: 'Overpower is your stance. This makes it better.', haymaker: 'Commit to Overpower, then add this if you are behind.', adren: 'Turns every Clash you win into a small heal.', jaw: 'Lets you contest more often without fearing the loss.', rage: 'Counts Clashes you won before playing it too.', belt: 'Pick the rival with the least energy, or a bidding war will drain you both.', champ: 'Your finisher. Save for it once you are winning Clashes.', wraps: 'Defence that does not slow you down.',
+    wisp: 'Protects you, then heals you when it dies.', scythe: 'Steady damage that keeps you going.', ember: 'You want to be hurt. This is why.', shroud: 'Turns into a real wall when you are low.', vow: 'Attackers pay for every hit, but you lose your way of stopping one. Pair it with a Barrier.', flame: 'Outlast everyone. Combine it with a Barrier.', veng: 'At 30 HP you hit for 30 more.', reaper: 'Hurts them and heals you every turn.',
+    whistle: 'Better with every summon you have.', matriarch: 'Protect her, and the whole pack hits harder.', impqueen: 'Two bodies for one card.', feast: 'With 3 summons that is up to 15 HP a turn.', hide: 'Up to Barrier 15 with a full pack.', lash: 'Up to +15, so you can attack beside your pack.', hydra: 'Has to be killed in one turn.', bond: 'Keep a cheap summon in play, or it turns on you.',
+    focus: 'Worth +10 with all three Attribute slots full.', conduit: 'Pays for itself if you play it early.', lance: 'Fill your board and do not spend it: up to +25.', prism: 'Keep 3 energy on your board and it stays strong.', siphon: 'Leaves them short for the next Clash.', notes: 'Replaces itself and moves you toward Domain.', nova: 'One attack, everybody hurts.', core: 'You gain the most, but it helps every rival too. Best when you hold more of these cards than they do.',
+    moon: 'A second Weapon doubles it.', breaker: 'Win one Clash and disarm them.', axe: 'Keep it for the finish.', forge: 'Up to +15 with Living Arsenal.', sheath: 'Play it before your Weapons.', dance: 'Fight with two Weapons and win the close ones.', crossed: 'Your Weapons defend you too.', arsenal: 'All attack, no cover. Thousand Blades loves it.',
     sword: 'The Weapon Master starts with this.', imp: 'The Summoner starts with this.',
   },
-  type: { Weapon: 'Adds Attack. You hold 1 (Weapon Master 2).', Barrier: 'Reduces every hit you take. You hold 1.', Ability: 'A lasting power. You hold 1.', Attribute: 'A lasting trait. You hold up to 3.', Summon: 'Fights beside you and attacks on its own. You hold 1 (Summoner 3).', Contract: 'Permanent. One per game.', Reaction: 'Stays in your hand. The game offers it when its moment comes.' },
+  type: { Weapon: 'Adds Attack. You hold 1 (Weapon Master 2).', Barrier: 'Reduces every hit you take. You hold 1.', Ability: 'A lasting power. You hold 1.', Attribute: 'A lasting trait. You hold up to 3.', Summon: 'Fights beside you and attacks on its own. You hold 1 (Summoner 3).', Contract: 'A binding exchange: you gain something and accept a restriction on yourself, a rival or the whole game. Permanent, and one per game.', Reaction: 'Stays in your hand. The game offers it when its moment comes.' },
   label: {
     Attack: ['Attack', 'How hard this fighter hits, before stances and Barriers. Click for the full breakdown.'], Barrier: ['Barrier', 'Taken off every hit on this fighter.'],
     Cards: ['Cards in hand', 'How many cards they are holding. You cannot see which. More than 7 are discarded at the end of a turn.'], Hand: ['Energy in hand', 'What they can secretly bid in a Clash. At 0 they cannot contest an attack at all.'],
@@ -1321,7 +1329,7 @@ window.Help = {
    public server only introduces them. The room's creator keeps the official list of moves. Every screen runs
    the same game from the same seed and that list, so only choices travel. Game rules live in engine.js. */
 window.Net = (() => {
-  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 2, LOST = 20000;
+  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 3, LOST = 20000;
   const { CLASSES } = Showdown, ALL = Object.keys(CLASSES), STY = Object.keys(ShowdownCPU.STYLES);
   const get = k => { try { return JSON.parse(localStorage.getItem('showdown.' + k)); } catch { return null; } };
   const put = (k, v) => { try { v ? localStorage.setItem('showdown.' + k, JSON.stringify(v)) : localStorage.removeItem('showdown.' + k); } catch {} };
@@ -1468,7 +1476,7 @@ window.Net = (() => {
 <script>
 {
 const { CARDS, TECHS, CLASSES, STANCES, DEALS, create, sum } = Showdown, { STYLES } = ShowdownCPU;
-const VERSION = 2, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
+const VERSION = 3, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
 const PACE = { 'Turn by turn': 1.4, Relaxed: 1.8, Normal: 1, Fast: .4 }, WAIT = { attack: 900, clash: 900, reveal: 1900, result: 1500, damage: 800, big: 1300, ult: 1300, ko: 1500, level: 1000, dice: 1000, play: 850, turn: 550, block: 900, tech: 2000, heal: 600, win: 600 };
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('showdown.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('showdown.' + k, JSON.stringify(v)); } catch {} } };
@@ -1525,7 +1533,7 @@ const me = () => G.players[my], others = () => [...G.players.slice(my + 1), ...G
 const coin = (e, x = '') => `<span class="coin ${x}">${e.v ?? '?'}</span>`;
 const cardEl = (key, o = {}) => { const d = CARDS[key], near = o.f ? mates(key).filter(t => t.near) : []; return `<${o.f ? 'button' : 'div'} class="card ${o.no ? 'no' : ''} ${o.on ? 'on' : ''}" style="--c:${COLORS[d.type]}" ${o.f ? tip('card:' + key) + on(o.f) : ''}>${flag(d)}${near.filter((t, i) => t.near === 'in play' || (!i && !near.some(x => x.near === 'in play'))).map(t => `<span class="combo ${t.near === 'in play' ? 'go' : ''}">${t.near === 'in play' ? 'Awakens ' + t.name : 'Pairs with ' + CARDS[t.mate].name}</span>`).join('')}<header>${d.name}<i>${o.cost ?? d.cost}</i></header><em>${d.type}${d.cls ? ', ' + d.cls : ''}</em><p>${d.text}</p></${o.f ? 'button' : 'div'}>`; };
 const show = html => { closeTip(); dlg.innerHTML = html + `<div class="row" style="margin-top:18px">${btn('Close', () => dlg.close(), { go: 1 })}</div>`; if (!dlg.open) dlg.showModal(); };
-const chipText = (p, c) => CARDS[c.copyOf || c.key].name + (c.copyOf ? ' (Copy)' : '') + (c.locusts !== undefined ? ' ' + c.locusts : '') + (c.wind ? ' +' + c.wind : '') + (c.met ? ' ' + Object.keys(c.met).length + '/3' : '') + (c.key === 'overtime' ? (c.t > 3 ? ' +20' : c.t ? ' -10' : '') : '');
+const chipText = (p, c) => CARDS[c.copyOf || c.key].name + (c.copyOf ? ' (Copy)' : '') + (c.locusts !== undefined ? ' ' + c.locusts : '') + (c.wind ? ' +' + c.wind : '') + (c.met ? ' ' + Object.keys(c.met).length + '/3' : '') + (c.key === 'belt' && c.with != null ? ' v ' + (G.players[c.with].me ? 'you' : G.players[c.with].name) : '') + (c.key === 'overtime' ? (c.t > 3 ? ' +20' : c.t ? ' -10' : '') : '');
 const peek = key => show(cardEl(key) + `<p>${Help.card[key]}</p>${techHtml(key)}<p style="color:var(--soft);margin-top:8px">${CARDS[key].type}: ${Help.type[CARDS[key].type]}</p>`);
 const explain = k => show(`<h2>${Help.label[k][0]}</h2><p>${Help.label[k][1]}</p>`);
 
@@ -1624,8 +1632,8 @@ const DOCK = {
     const by = G.players[r.by];
     if (sel.mode === 'quick') { const id = sel.qc, c = id && find(id), rep = c ? G.mustReplace(me(), c) : []; return ask('Quick Reaction: play which card?', '', r.quick.map(q => { const k = find(q); const n = Math.max(0, G.cost(me(), k) - 1); return btn(CARDS[k.key].name, () => reply({ a: 'quick', card: q }), { go: 1, sub: uses(n) + '. ' + CARDS[k.key].text }); }).join('') + btn('Back', () => set({ mode: null }))); }
     if (sel.mode === 'warp') return targetsDock('Move the attack to whom?', uses(1) + '.', r.warpTo, () => r.raw, t => reply({ a: 'warp', t }), ['Back', () => set({ mode: null })], { hint: (t, q) => t.s ? q.summons.find(s => s.id === t.s).hp + ' HP' : 'They may contest' });
-    return ask(`${r.summon ? (r.by !== my ? by.name + "'s " : 'Your ') + CARDS[r.summon].name : by.name} attacks you with ${r.raw}`, `Take it and you lose ${r.dmg} HP.${r.canContest ? ` Contest and you bid at least 1 energy from hand. Win, and you take nothing and hit back for ${r.myAtk} before their stance. ${by.name} has ${by.energy.length} energy in hand.` : ''}${r.deal ? ' You agreed not to contest them: doing so drops you to 0 HP.' : ''}`,
-      (r.canContest ? btn('Contest', () => reply({ a: 'contest' }), { go: 1, sub: 'Start a Clash' }) : '') + btn('Take the hit', () => reply({ a: 'take' }), { sub: '-' + r.dmg + ' HP' }) + (r.quick.length ? btn('Quick Reaction', () => set({ mode: 'quick' }), { sub: 'Play an Ability or Barrier now' }) : '') + (r.warpTo ? btn('Space Warp', () => r.warpTo.length ? set({ mode: 'warp' }) : reply({ a: 'warp' }), { sub: r.warpTo.length ? 'Move the attack. ' + uses(1) : 'Halve it. ' + uses(1) }) : ''));
+    return ask(`${r.summon ? (r.by !== my ? by.name + "'s " : 'Your ') + CARDS[r.summon].name : by.name} attacks you with ${r.raw}`, `${r.must ? 'This is a title match, so you must contest.' : `Take it and you lose ${r.dmg} HP.`}${r.canContest ? ` Contest and you bid at least 1 energy from hand. Win, and you take nothing and hit back for ${r.myAtk} before their stance. ${by.name} has ${by.energy.length} energy in hand.` : ''}${G.con(me(), 'vow') && !r.summon ? " Your Martyr's Vow stops you contesting." : ''}${r.deal ? ' You agreed not to contest them: doing so drops you to 0 HP.' : ''}`,
+      (r.canContest ? btn('Contest', () => reply({ a: 'contest' }), { go: 1, sub: 'Start a Clash' }) : '') + (r.must ? '' : btn('Take the hit', () => reply({ a: 'take' }), { sub: '-' + r.dmg + ' HP' })) + (r.quick.length ? btn('Quick Reaction', () => set({ mode: 'quick' }), { sub: 'Play an Ability or Barrier now' }) : '') + (r.warpTo ? btn('Space Warp', () => r.warpTo.length ? set({ mode: 'warp' }) : reply({ a: 'warp' }), { sub: r.warpTo.length ? 'Move the attack. ' + uses(1) : 'Halve it. ' + uses(1) }) : ''));
   },
   clash: r => {
     const opp = G.players[r.opp], bids = sel.bids || [], s = sel.stance, t = sum(me().energy.filter(e => bids.includes(e.id))), g = k => G.edge(me(), k);
@@ -1658,6 +1666,7 @@ function cardDock(p, card) {
   if (need) return ask('Your slots are full. Discard which?', '', rep.map(c => btn(CARDS[c.key].name, () => set({ rep: c.id }), { sub: c.hp ? c.hp + ' HP' : '' })).join('') + back);
   if (x) o.x = x; if (sel.rep) o.replace = sel.rep;
   if (card.key === 'talent') return ask('Play which Ability for free?', 'Every other Ability you play will cost double. Contracts are permanent.', p.hand.filter(h => CARDS[h.key].type === 'Ability').map(h => btn(CARDS[h.key].name, () => reply({ ...o, pick: h.id }), { go: 1, sub: CARDS[h.key].text })).join('') + back);
+  if (card.key === 'belt') return ask('Name your rival', d.text, G.alive().filter(q => q !== p).map(q => btn(q.name, () => reply({ ...o, with: q.i }), { go: 1, sub: q.energy.length + ' energy in hand' })).join('') + back);
   if (card.key === 'mutual') { if (sel.w == null) return ask('Offer a deal to whom?', d.text, G.alive().filter(q => q !== p).map(q => btn(q.name, () => set({ w: q.i }), { go: 1 })).join('') + back); return ask('What is the deal with ' + G.players[sel.w].name + '?', 'It lasts 3 rounds. They may refuse.', Object.entries(DEALS).map(([k, t]) => btn(t, () => reply({ ...o, with: sel.w, deal: k }), { go: 1 })).join('') + back); }
   const warn = [d.type === 'Contract' && 'Contracts are permanent.', rep.length === 1 && 'This replaces ' + CARDS[rep[0].key].name + '.', d.type === 'Summon' && card.key !== 'hound' && 'It can attack from your next turn.'].filter(Boolean).join(' ');
   return ask(d.name, d.text + ` <span class="use">${Help.card[card.key]}</span>` + (warn ? ' ' + warn : ''), btn('Play it', () => reply(o), { go: 1, sub: uses(G.cost(p, card, x)) }) + back);
@@ -1671,6 +1680,7 @@ function hint() {
     const p = me(), can = p.hand.filter(c => !G.blocked(p, c)).map(c => `<button class="chip" style="--c:${COLORS[CARDS[c.key].type]}" ${tip('card:' + c.key)} ${on(() => set({ card: c.id, x: null, rep: null, w: null }))}>${CARDS[c.key].name}</button>`), n = sum(p.board);
     t = (can.length ? `You have ${n} board energy. You can play ${can.join(' ')} Click one to read it first.` : `Nothing in your hand is playable with ${n} board energy, so go straight to an action.`) + (G.round === 1 || G.round > 3 ? '' : ' Attack for damage, Defend when you expect a big hit, Charge when you are short of energy.');
   }
+  if (req && req.must) return '';
   return t ? `<p class="hint"><b>Tip</b> ${t} <button ${on(() => { cfg.tips = false; store.set('cfg', cfg); draw(); })}>Hide tips</button></p>` : '';
 }
 function draw() {
@@ -1794,7 +1804,7 @@ app.addEventListener('change', e => { const d = e.target.dataset; if (d.style) {
 
 const RULINGS = [
     'New in this version: each class has a deck of 8 cards of its own. Only the card you draw at the start of your turn can come from it. Cards drawn any other way come from the shared deck, and used class cards go back to their own deck.', 'New in this version: techniques. Two named cards together awaken one. Its lasting bonus stays while both are in play. Its burst happens once per game, right after the card is played, and Barriers do not reduce it. You keep the card effects as well.', 'New in this version: sudden death. From round 12 you lose 10 HP at the start of your turn, then 20 in round 13, and so on. Barriers do not help.', "Gambler's Revolver: the backfire happens before the attack, and Barriers do not reduce it.", "Afterimage's second hit, Martyr's Vow, Storm Spear and Supernova are not attacks, so they cannot be contested. Barriers still reduce the Afterimage hit, but not the others.",
-    'Setting energy at the start of your turn is optional.', 'A defender who wins a Clash hits back with their Attack, but it is a hit, not an attack. It rolls no dice and sets off no "when you attack" or "when an attack damages you" cards.', 'Dice, wind counters and Ultimate Ability Creation are settled when the attack is declared, before anyone decides to contest.', 'Glass Cannon adds its 5 before Barriers. Locusts and Sidestep apply after Barriers.', 'Blade of Departure also ignores Bubble Shield and Mirror Plate, since both are Barriers.', 'When a summon attacks, Mirror Plate and Shock Therapy hurt the summon. Poison Touch does nothing to it.', "Leech Bat heals its owner.", 'The Clash win that takes a Brawler to Level 2 does not draw from Momentum. Later wins do.', 'Invade, poison, Domain, Blood Price and Soul Link skip Barriers, Defend and Sidestep.', 'In an Ultimate Reaction Clash the Ultimate user wins ties. If somebody Invades it, the Ultimate goes ahead.', 'Under Domain, Small Stampede still gets HP only for energy you pay.', "Overtime's penalty starts on your next turn.", 'Immortality is used before Mitosis if you have both.', 'Space Warp cannot send an attack back to the attacker, and each player can warp an attack once.', 'Mutually Assured offers three set deals, because the CPUs cannot read a written one.', 'Rules Lawyer: this version cannot be cheated, so while you have the card in play the CPUs sometimes break a rule on purpose. Watch how much they draw and set. In a game with no CPUs there is nobody to catch.',
+    'Contracts marked Gain and Price: each gives you something and ties your hands, a rival\'s hands or everyone\'s in return. A Contract is permanent.', 'Championship Belt: you may still use Quick Reaction or Space Warp instead of contesting. With no energy in hand you cannot contest, so you take the hit. A Mutually Assured deal not to contest comes first.', "Dragon's Pact: no card, class or technique heals you. Titan Blood still raises your max HP.", 'Setting energy at the start of your turn is optional.', 'A defender who wins a Clash hits back with their Attack, but it is a hit, not an attack. It rolls no dice and sets off no "when you attack" or "when an attack damages you" cards.', 'Dice, wind counters and Ultimate Ability Creation are settled when the attack is declared, before anyone decides to contest.', 'Glass Cannon adds its 5 before Barriers. Locusts and Sidestep apply after Barriers.', 'Blade of Departure also ignores Bubble Shield and Mirror Plate, since both are Barriers.', 'When a summon attacks, Mirror Plate and Shock Therapy hurt the summon. Poison Touch does nothing to it.', "Leech Bat heals its owner.", 'The Clash win that takes a Brawler to Level 2 does not draw from Momentum. Later wins do.', 'Invade, poison, Domain, Blood Price and Soul Link skip Barriers, Defend and Sidestep.', 'In an Ultimate Reaction Clash the Ultimate user wins ties. If somebody Invades it, the Ultimate goes ahead.', 'Under Domain, Small Stampede still gets HP only for energy you pay.', "Overtime's penalty starts on your next turn.", 'Immortality is used before Mitosis if you have both.', 'Space Warp cannot send an attack back to the attacker, and each player can warp an attack once.', 'Mutually Assured offers three set deals, because the CPUs cannot read a written one.', 'Rules Lawyer: this version cannot be cheated, so while you have the card in play the CPUs sometimes break a rule on purpose. Watch how much they draw and set. In a game with no CPUs there is nobody to catch.',
   ];
 const coins = (...v) => v.map(x => coin({ v: x }, 'big')).join(' ');
 const PAGES = [
