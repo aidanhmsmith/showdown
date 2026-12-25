@@ -182,6 +182,12 @@ label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
 dl{margin:10px 0}dt{background:var(--c);color:#fff;font-weight:800;border-radius:7px;padding:5px 10px;display:flex;justify-content:space-between;margin-top:12px}dt i{font-style:normal}dd{margin:5px 10px;font-size:15px}
 .cl{display:grid;grid-template-columns:70px 1fr;gap:14px;margin-bottom:14px}.cl p{margin-top:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.test{display:block;background:#ffd15c;color:#2a0f1c;font-size:12px;font-weight:800;text-align:center;border-radius:5px;padding:2px 6px;margin-bottom:5px}#tip .test{display:inline-block;margin:0 8px 4px 0}
+.combo{display:block;margin:0 0 5px;padding:2px 6px;text-align:center;border-radius:5px;border:2px solid #7a2bbf;color:#5b1c94;font-weight:800;font-size:12px;line-height:1.25}.combo.go{background:#7a2bbf;color:#fff}
+.tech b{color:var(--hot)}.chips .techtag{background:#7a2bbf;color:#fff}.log .tech{color:#d9b3ff;font-weight:700}
+#tip .tech b{color:#5b1c94}
+.awaken{font:400 clamp(30px,6vw,52px)/1.05 'Alfa Slab One',Rockwell,serif;color:#e3c4ff;text-shadow:0 0 22px #9a45e6,0 0 4px #7a2bbf;animation:awaken .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes awaken{from{transform:scale(1.7);opacity:0}}
 </style>
 </head>
 <body>
@@ -207,7 +213,7 @@ const CARDS = {
   daggers: c('Twin Daggers', 'Weapon', 1, '+5 Attack. +10 instead if you have another Weapon in play.'),
   hammer: c('Warhammer', 'Weapon', 3, "+20 Attack. You can't choose Counter in a Clash."),
   whip: c('Chain Whip', 'Weapon', 2, '+10 Attack. When you win a Clash, the loser discards 1 energy from hand at random.'),
-  revolver: c("Gambler's Revolver", 'Weapon', 1, 'Roll a d6 each time you attack. 1-2: +0. 3-4: +10. 5-6: +20.'),
+  revolver: c("Gambler's Revolver", 'Weapon', 1, 'Roll a d6 each time you attack. 1: it backfires, +0 and you take 10. 2: +0. 3-4: +10. 5-6: +20.'),
   parry: c('Parrying Blade', 'Weapon', 2, '+5 Attack. Your Guard stance gets +1 Power.'),
   iron: c('Iron Wall', 'Barrier', 2, 'Barrier 10.', { barrier: 10 }),
   buckler: c('Buckler', 'Barrier', 1, 'Barrier 5. When you win a Clash with Guard, draw 1 card.', { barrier: 5 }),
@@ -249,11 +255,90 @@ const CARDS = {
   ultreact: c('Ultimate Reaction', 'Reaction', 0, 'When any player uses a class Ultimate, clash with them. If you win, the Ultimate is cancelled and still counts as used. If you lose, it goes ahead.'),
   invade: c('Invade', 'Reaction', 1, 'After stances are revealed in any Clash, including one you are not in: nobody wins, and both fighters take 10.'),
   secondwind: c('Second Wind', 'Reaction', 1, 'When you lose a Clash, return the energy you bid to your hand.'),
-  redline: c('Redline', 'Reaction', 1, 'After stances are revealed in your Clash: +2 Power.'),
+  redline: c('Redline', 'Reaction', 1, 'After stances are revealed in your Clash: +2 Power.', { plus: 2 }),
   sidestep: c('Sidestep', 'Reaction', 1, 'When you would take a hit, halve it.'),
+  // Big cards: worth saving board energy for.
+  cleaver: c('Titan Cleaver', 'Weapon', 5, '+30 Attack.', { atk: 30 }),
+  spear: c('Storm Spear', 'Weapon', 4, '+20 Attack. When your attack damages a player, every other opponent takes 5.', { atk: 20 }),
+  bastion: c('Steel Bastion', 'Barrier', 5, 'Barrier 15. Attacks on your summons deal 10 less.', { barrier: 15 }),
+  aegis: c('Living Aegis', 'Barrier', 6, 'Barrier 15. Heal 5 at the end of your turn.', { barrier: 15 }),
+  overdrive: c('Overdrive', 'Ability', 5, '+30 Attack.', { atk: 30 }),
+  after: c('Afterimage', 'Ability', 5, "+5 Attack. After you attack a player, hit them again for 20. The second hit can't be contested.", { atk: 5 }),
+  phantom: c('Phantom Step', 'Ability', 4, 'The first hit you take between your turns is halved. +10 Attack.', { atk: 10 }),
+  titan: c('Titan Blood', 'Attribute', 4, 'When played, gain 30 HP and 30 max HP. +5 Attack.', { atk: 5 }),
+  trance: c('Battle Trance', 'Attribute', 4, '+10 Attack. +1 Power in every Clash.', { atk: 10 }),
+  dragon: c('Elder Dragon', 'Summon', 6, '35 Attack, 50 HP.', { atk: 35, hp: 50 }),
+  phoenix: c('Storm Phoenix', 'Summon', 5, '20 Attack, 25 HP. The first time it falls, it returns at full HP.', { atk: 20, hp: 25 }),
+  tower: c('Siege Tower', 'Summon', 5, '15 Attack, 50 HP. Guardian.', { atk: 15, hp: 50, guardian: true }),
+  pact: c("Dragon's Pact", 'Contract', 4, "+30 Attack. You can't choose Defend.", { atk: 30 }),
+  allin: c('All In', 'Reaction', 3, 'After stances are revealed in your Clash: +5 Power.', { plus: 5 }),
+  absolute: c('Absolute Defense', 'Reaction', 3, 'When you would take a hit, it deals 0 instead.'),
+  // Class cards: one of each, in a small deck only that class can draw from.
+  brass: c('Brass Knuckles', 'Weapon', 2, '+15 Attack. Your Overpower stance gets +1 Power.', { cls: 'Brawler', atk: 15 }),
+  haymaker: c('Haymaker', 'Reaction', 1, 'After stances are revealed in your Clash, if you chose Overpower: +4 Power.', { cls: 'Brawler', plus: 4, stance: 'Overpower' }),
+  adren: c('Adrenaline', 'Attribute', 2, '+10 Attack. When you win a Clash, heal 10.', { cls: 'Brawler', atk: 10 }),
+  jaw: c('Iron Jaw', 'Attribute', 2, '+5 Attack. When you lose a Clash, the hit deals 15 less.', { cls: 'Brawler', atk: 5 }),
+  rage: c('Boiling Rage', 'Ability', 2, '+10 Attack. +5 more for each Clash you have won this game, up to +25 more.', { cls: 'Brawler' }),
+  belt: c('Championship Belt', 'Contract', 2, '+15 Attack. When you win a Clash, draw 1 card.', { cls: 'Brawler', atk: 15 }),
+  champ: c('Knockout Artist', 'Ability', 5, '+30 Attack. +1 Power in every Clash.', { cls: 'Brawler', atk: 30 }),
+  wraps: c("Fighter's Wraps", 'Barrier', 3, 'Barrier 10. +10 Attack.', { cls: 'Brawler', barrier: 10, atk: 10 }),
+  wisp: c('Guiding Wisp', 'Summon', 2, '5 Attack, 15 HP. Guardian. When it falls, you heal 15.', { cls: 'Spirit', atk: 5, hp: 15, guardian: true }),
+  scythe: c('Soul Scythe', 'Weapon', 3, '+15 Attack. When your attack damages a player, heal 5.', { cls: 'Spirit', atk: 15 }),
+  ember: c('Last Ember', 'Attribute', 2, '+20 Attack while you have 50 HP or less.', { cls: 'Spirit' }),
+  shroud: c('Grave Shroud', 'Barrier', 2, 'Barrier 5. Barrier 15 instead while you have 50 HP or less.', { cls: 'Spirit', barrier: 5 }),
+  vow: c("Martyr's Vow", 'Contract', 2, "When a player's attack damages you, they take 10.", { cls: 'Spirit' }),
+  flame: c('Eternal Flame', 'Attribute', 5, 'Heal 10 at the end of your turn.', { cls: 'Spirit' }),
+  veng: c('Vengeful Spirit', 'Ability', 4, '+5 Attack for every 15 HP you are missing, up to +30.', { cls: 'Spirit' }),
+  reaper: c('Pale Reaper', 'Summon', 5, '20 Attack, 35 HP. When it damages a target, heal 10.', { cls: 'Spirit', atk: 20, hp: 35 }),
+  whistle: c('Pack Whistle', 'Attribute', 2, 'Your summons get +5 Attack.', { cls: 'Summoner' }),
+  matriarch: c('Pack Matriarch', 'Summon', 4, '10 Attack, 30 HP. Your other summons get +5 Attack.', { cls: 'Summoner', atk: 10, hp: 30 }),
+  impqueen: c('Imp Queen', 'Summon', 3, '5 Attack, 20 HP. If you have a free summon slot, an Imp (5 Attack, 10 HP) enters with her.', { cls: 'Summoner', atk: 5, hp: 20 }),
+  feast: c('Shared Feast', 'Attribute', 2, 'When one of your summons damages a player, heal 5.', { cls: 'Summoner' }),
+  hide: c('Beast Hide', 'Barrier', 3, 'Barrier 5 for each summon you control.', { cls: 'Summoner', barrier: 0 }),
+  lash: c("Tamer's Lash", 'Weapon', 2, '+5 Attack for each summon you control.', { cls: 'Summoner' }),
+  hydra: c('Marsh Hydra', 'Summon', 5, '15 Attack, 40 HP. Heals to full at the end of your turn.', { cls: 'Summoner', atk: 15, hp: 40 }),
+  bond: c('Alpha Bond', 'Contract', 1, 'When one of your summons falls, heal 10 and draw 1 card.', { cls: 'Summoner' }),
+  focus: c('Focus Crystal', 'Attribute', 2, '+5 Attack for each other Attribute you have in play.', { cls: 'Specialist' }),
+  conduit: c('Energy Conduit', 'Attribute', 4, 'Draw 1 extra energy at the start of your turn.', { cls: 'Specialist' }),
+  lance: c('Arc Lance', 'Ability', 5, '+5 Attack for each energy on your board, whatever its value.', { cls: 'Specialist' }),
+  prism: c('Prism Field', 'Barrier', 3, 'Barrier 5. Barrier 10 instead while you have 3 or more energy on your board.', { cls: 'Specialist', barrier: 5 }),
+  siphon: c('Mind Siphon', 'Ability', 3, '+5 Attack. When your attack damages a player, they lose 1 energy from hand at random and you draw 1.', { cls: 'Specialist', atk: 5 }),
+  notes: c('Field Notes', 'Attribute', 2, 'When played, draw 1 card.', { cls: 'Specialist' }),
+  nova: c('Supernova', 'Ability', 6, '+20 Attack. When your attack damages a player, every other opponent takes 10.', { cls: 'Specialist', atk: 20 }),
+  core: c('Unstable Core', 'Contract', 4, 'Abilities and Attributes cost you 1 less, minimum 1.', { cls: 'Specialist' }),
+  moon: c('Moon Blade', 'Weapon', 2, '+10 Attack. +20 instead if you have another Weapon in play.', { cls: 'Weapon Master' }),
+  breaker: c('Sword Breaker', 'Weapon', 3, '+15 Attack. When you win a Clash, the loser discards a Weapon in play at random.', { cls: 'Weapon Master', atk: 15 }),
+  axe: c("Executioner's Axe", 'Weapon', 4, '+25 Attack. +40 instead against a player with 40 HP or less.', { cls: 'Weapon Master' }),
+  forge: c("Master's Forge", 'Attribute', 2, '+5 Attack for each Weapon you have in play.', { cls: 'Weapon Master' }),
+  sheath: c('Quickdraw Sheath', 'Attribute', 1, '+5 Attack. When you play a Weapon, draw 1 card.', { cls: 'Weapon Master', atk: 5 }),
+  dance: c('Blade Dance', 'Ability', 3, '+10 Attack. With 2 or more Weapons in play, +1 Power in every Clash.', { cls: 'Weapon Master', atk: 10 }),
+  crossed: c('Crossed Blades', 'Barrier', 2, '+5 Attack. Barrier 5 for each Weapon you have in play.', { cls: 'Weapon Master', barrier: 0, atk: 5 }),
+  arsenal: c('Living Arsenal', 'Contract', 3, 'Hold up to 3 Weapons. +10 Attack.', { cls: 'Weapon Master', atk: 10 }),
   sword: c('Training Sword', 'Weapon', 0, '+10 Attack.', { token: true }),
   imp: c('Imp', 'Summon', 0, '5 Attack, 10 HP.', { atk: 5, hp: 10, token: true }),
 };
+// Cards still being tried out. The label only shows on screen.
+for (const k in CARDS) if (CARDS[k].cls || ['cleaver', 'spear', 'bastion', 'aegis', 'overdrive', 'after', 'phantom', 'titan', 'trance', 'dragon', 'phoenix', 'tower', 'pact', 'allin', 'absolute'].includes(k)) CARDS[k].test = 'Test card';
+CARDS.revolver.test = 'Test change';
+// Techniques: two cards that awaken something extra while both are in play.
+// atk, bar and edge last while the pair is together. all, heal, cards and energy happen once per game, when it awakens.
+const TECHS = [
+  ['Unbroken Rhythm', 'brass', 'rage', { atk: 10, edge: 1 }], ['Iron Body', 'jaw', 'wraps', { bar: 5, heal: 15 }], ['Final Bell', 'belt', 'champ', { cards: 2, all: 10 }],
+  ['Burning Grudge', 'ember', 'veng', { atk: 10, all: 10 }], ['Toll of the Dead', 'scythe', 'reaper', { atk: 10, heal: 15 }], ['Shared Grave', 'shroud', 'vow', { bar: 5, all: 10 }],
+  ['Endless Parade', 'whistle', 'matriarch', { all: 10, cards: 1 }], ["Queen's Banquet", 'impqueen', 'feast', { heal: 15, cards: 1 }], ['One Flesh', 'lash', 'hide', { atk: 10, bar: 5 }],
+  ['Overflow', 'conduit', 'lance', { atk: 5, energy: 2 }], ['Refraction', 'focus', 'prism', { bar: 5, cards: 1 }], ['Zero Point', 'core', 'nova', { all: 15 }],
+  ['Thousand Cuts', 'moon', 'dance', { atk: 10, edge: 1 }], ['Open Armory', 'forge', 'arsenal', { atk: 10, cards: 2 }], ['Final Verdict', 'breaker', 'axe', { atk: 10, all: 10 }],
+  ['Split Second', 'crit', 'after', { atk: 10, energy: 1 }], ['Eye of the Storm', 'spear', 'phoenix', { all: 15 }], ['Swarm Plague', 'locust', 'poison', { atk: 5, all: 10 }],
+  ['Perfect Focus', 'lockon', 'trance', { atk: 5, edge: 1 }], ['Blood Engine', 'lifesteal', 'blood', { atk: 10, energy: 2 }], ['Dragon Tamer', 'dragon', 'pact', { all: 15 }],
+  ['Thorn Garden', 'mirror', 'shock', { bar: 5, all: 10 }], ['Loaded Dice', 'revolver', 'crit', { atk: 5, cards: 2 }], ['Heavy Swing', 'hammer', 'overdrive', { atk: 10, all: 10 }],
+  ['Killing Rhythm', 'brass', 'adren', { heal: 10, cards: 1 }], ['Blood Roar', 'rage', 'belt', { atk: 5, all: 10 }], ['Unmoved', 'jaw', 'adren', { edge: 1 }], ['Last Stand', 'wraps', 'champ', { all: 15 }],
+  ['Cold Hands', 'ember', 'scythe', { atk: 10 }], ['Candle Vigil', 'wisp', 'flame', { heal: 15 }], ['Grave Tide', 'scythe', 'shroud', { heal: 10 }], ['Debt Collector', 'vow', 'veng', { all: 10 }],
+  ['Royal Hunt', 'matriarch', 'impqueen', { atk: 10, all: 10 }], ['Blood Howl', 'whistle', 'lash', { atk: 5, cards: 1 }], ['Many Heads', 'whistle', 'hydra', { all: 10 }], ['Last Howl', 'bond', 'impqueen', { cards: 1, energy: 1 }],
+  ['Thought Theft', 'notes', 'siphon', { energy: 1 }], ['Perfect Theory', 'notes', 'focus', { cards: 1 }],
+  ['Crescent Guard', 'moon', 'crossed', { atk: 5, heal: 10 }], ['Draw and Cut', 'sheath', 'moon', { all: 10, cards: 1 }], ['Blade Storm', 'forge', 'breaker', { all: 15 }], ['Execution Waltz', 'axe', 'dance', { atk: 10, edge: 1 }],
+  ['Wild Hunt', 'daggers', 'hound', { atk: 5, cards: 1 }], ['Cannonball', 'hammer', 'stampede', { all: 10 }], ['Stone Gate', 'iron', 'bearer', { bar: 5, heal: 10 }], ['Burnout', 'overtime', 'jugg', { all: 10 }], ['Red Moon', 'whip', 'bat', { all: 5, heal: 10 }], ['Double Down', 'revolver', 'blood', { energy: 2 }],
+].map(([name, a, b, fx]) => ({ name, a, b, fx, test: true, text: [fx.all && 'When it awakens, every other player takes ' + fx.all + '.', fx.heal && 'When it awakens, heal ' + fx.heal + '.', fx.cards && 'When it awakens, draw ' + fx.cards + (fx.cards > 1 ? ' cards.' : ' card.'), fx.energy && 'When it awakens, draw ' + fx.energy + ' energy.',
+  fx.atk && '+' + fx.atk + ' Attack while both are in play.', fx.bar && '+' + fx.bar + ' Barrier while both are in play.', fx.edge && '+' + fx.edge + ' Power in every Clash while both are in play.'].filter(Boolean).join(' ') }));
 const CLASSES = {
   Brawler: { hp: 100, color: '#b3261e', l1: ['Heavy Hands', '+10 Attack.'], l2: ['win 1 Clash', 'Momentum', 'Each time you win a Clash, draw 1 energy.'],
     l3: ['win 3 Clashes, or knock out a player', 'Missile Fist', 'In place of your combat action, hit every other player for 30, or one player for 60.'], cost: 3 },
@@ -288,11 +373,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   const roll = n => 1 + Math.floor(rng() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let uid = 1;
-  const G = { round: 1, cur: 0, first: 0, deck: [], pile: [], edeck: [], epile: [], log: [], winner: null, phase: '', clash: null, deals: [], rng };
+  const G = { round: 1, cur: 0, first: 0, deck: [], pile: [], edeck: [], epile: [], cdeck: {}, cpile: {}, log: [], winner: null, phase: '', clash: null, deals: [], rng };
   G.players = seats.map((s, i) => {
     const hp = CLASSES[s.cls].hp;
     return { i, name: s.name, cls: s.cls, human: !!s.human, me: i === viewer, style: s.style, hp, maxHp: hp, hand: [], energy: [], board: [], weapons: [], ability: null, barrier: null, contract: null,
-      attributes: [], summons: [], level: 1, wins: 0, played: { Summon: 0, Weapon: 0, mind: 0 }, defending: false, poisoned: false, out: false, immortal: 0, ultUsed: false,
+      attributes: [], summons: [], woke: [], level: 1, wins: 0, played: { Summon: 0, Weapon: 0, mind: 0 }, defending: false, poisoned: false, out: false, immortal: 0, ultUsed: false,
       domain: 0, link: null, ghostRound: 0, lastBy: null, windTurn: false, slip: null,
       stats: { dealt: 0, taken: 0, healed: 0, cards: 0, clashWon: 0, clashLost: 0, attacked: 0, contested: 0, kos: 0, outRound: null, played: [] } };
   });
@@ -309,8 +394,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   const attr = (p, k) => p.attributes.some(a => a.key === k);
   const wields = (p, k) => p.weapons.some(w => w.key === k);
   const inPlay = p => [...p.weapons, ...p.attributes, ...p.summons, p.ability, p.barrier, p.contract].filter(Boolean);
+  const holds = (p, k) => abil(p) === k || con(p, k) || attr(p, k) || wields(p, k) || !!p.barrier && p.barrier.key === k || p.summons.some(s => s.key === k);
+  const techs = p => TECHS.filter(t => holds(p, t.a) && holds(p, t.b));
+  const techSum = (p, k) => TECHS.reduce((n, t) => n + (t.fx[k] && holds(p, t.a) && holds(p, t.b) ? t.fx[k] : 0), 0);
   const con = (p, k) => p.contract && p.contract.key === k;
-  const wpSlots = p => p.cls === 'Weapon Master' ? 2 : 1;
+  const wpSlots = p => con(p, 'arsenal') ? 3 : p.cls === 'Weapon Master' ? 2 : 1;
   const smSlots = p => p.cls === 'Summoner' ? 3 : 1;
   const windVal = n => [0, 10, 25, 50][n];
   // Every number that goes into a player's Attack, with its source.
@@ -322,10 +410,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       const others = inPlay(p).length - 1;
       const v = w.key === 'stick' ? (others <= 1 ? 25 : others <= 3 ? 15 : others <= 5 ? 10 : 5)
         : w.key === 'daggers' ? (p.weapons.length > 1 ? 10 : 5) : w.key === 'revolver' ? ((o.rev && o.rev[i]) || 0)
-        : { blade: 10, hammer: 20, whip: 10, parry: 5, sword: 10 }[w.key];
+        : w.key === 'moon' ? (p.weapons.length > 1 ? 20 : 10) : w.key === 'axe' ? (target && target.hp <= 40 ? 40 : 25) : w.key === 'lash' ? 5 * p.summons.length
+        : { blade: 10, hammer: 20, whip: 10, parry: 5, sword: 10 }[w.key] ?? CARDS[w.key].atk;
       if (v) a.push([CARDS[w.key].name, v]);
     });
-    if (p.cls === 'Weapon Master' && p.level >= 2 && p.weapons.length === 2) a.push(['Dual Stance', 5]);
+    if (dual(p)) a.push(['Dual Stance', 5]);
     const k = abil(p), ab = p.ability;
     let b = 0;
     if (k === 'lockon') b = 10;
@@ -333,24 +422,37 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (k === 'lifesteal' || k === 'magnetize') b = 5;
     if (k === 'countdown') b = 10 * Object.keys(ab.met || {}).length;
     if (k === 'heavyregen' && target && target.cls === 'Spirit') b = 10;
+    if (k === 'rage') b = 10 + Math.min(25, 5 * p.wins);
+    if (k === 'veng') b = Math.min(30, 5 * Math.floor((p.maxHp - p.hp) / 15));
+    if (k === 'lance') b = 5 * p.board.length;
+    if (k && CARDS[k].atk) b = CARDS[k].atk;
     if (o.wind) b += windVal(o.wind);
     if (b) a.push([CARDS[k].name, o.uac ? b * 2 : b]);
+    for (const x of [...p.attributes, p.barrier, p.contract]) if (x) {
+      const v = x.key === 'ember' ? (p.hp <= 50 ? 20 : 0) : x.key === 'focus' ? 5 * (p.attributes.length - 1) : x.key === 'forge' ? 5 * p.weapons.length : CARDS[x.key].atk;
+      if (v) a.push([CARDS[x.key].name, v]);
+    }
+    for (const t of techs(p)) if (t.fx.atk) a.push([t.name, t.fx.atk]);
     if (con(p, 'tank')) a.push(['True Tank', 15]);
     if (con(p, 'glass')) a.push(['Glass Cannon', 20]);
     if (con(p, 'overtime') && p.contract.t) a.push(['Overtime', p.contract.t > 3 ? 20 : -10]);
     return a;
   }
   const attackOf = (p, target, o = {}) => Math.max(0, attackParts(p, target, o).reduce((t, x) => t + x[1], 0)) * (o.crit ? 2 : 1);
-  const summonAtk = (p, s) => (s.key === 'stampede' ? ceil5(s.hp / 2) : CARDS[s.key].atk) + (s.spins || 0) * 5 + (p.cls === 'Summoner' && p.level >= 2 ? 5 : 0);
-  const barrierOf = p => (p.barrier ? CARDS[p.barrier.key].barrier : 0);
-  const dual = p => p.cls === 'Weapon Master' && p.level >= 2 && p.weapons.length === 2 ? 5 : 0;
-  // Damage before Bubble Shield, locusts and Sidestep.
+  const summonAtk = (p, s) => (s.key === 'stampede' ? ceil5(s.hp / 2) : CARDS[s.key].atk) + (s.spins || 0) * 5 + (p.cls === 'Summoner' && p.level >= 2 ? 5 : 0) + (attr(p, 'whistle') ? 5 : 0) + 5 * p.summons.filter(m => m !== s && m.key === 'matriarch').length;
+  const rawBarrier = p => { const k = p.barrier && p.barrier.key; return !k ? 0 : k === 'shroud' ? (p.hp <= 50 ? 15 : 5) : k === 'prism' ? (p.board.length >= 3 ? 10 : 5) : k === 'hide' ? 5 * p.summons.length : k === 'crossed' ? 5 * p.weapons.length : CARDS[k].barrier; }, barrierOf = p => rawBarrier(p) + techSum(p, 'bar');
+  // Extra Power from cards in play, for one stance.
+  const edge = (p, stance) => (stance === 'Guard' && wields(p, 'parry') ? 1 : 0) + (stance === 'Overpower' && wields(p, 'brass') ? 1 : 0) + (attr(p, 'trance') ? 1 : 0) + (abil(p) === 'champ' ? 1 : 0) + (abil(p) === 'dance' && p.weapons.length > 1 ? 1 : 0) + techSum(p, 'edge');
+  const vsSummon = (q, raw, pierce) => Math.max(0, raw - (!pierce && q.barrier && q.barrier.key === 'bastion' ? 10 : 0));
+  const dual = p => p.cls === 'Weapon Master' && p.level >= 2 && p.weapons.length >= 2 ? 5 : 0;
+  // Damage before Bubble Shield, locusts and Sidestep. mult is only passed for a lost Clash.
   const preview = (d, raw, o = {}) => {
     let x = raw * (o.mult ?? 1);
     if (d.defending) x /= 2;
     if (o.halve) x /= 2;
+    if (abil(d) === 'phantom' && !d.ability.used) x /= 2;
     if (con(d, 'glass')) x += 5;
-    x -= (o.pierce ? 0 : barrierOf(d)) + dual(d);
+    x -= (o.pierce ? 0 : barrierOf(d)) + dual(d) + (o.mult && attr(d, 'jaw') ? 15 : 0);
     return ceil5(x);
   };
   const guardian = p => p.summons.find(s => CARDS[s.key].guardian);
@@ -361,6 +463,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (freeNow(p)) return 0;
     let n = d.cost;
     if (d.type === 'Ability' && con(p, 'talent')) n *= 2;
+    if ((d.type === 'Ability' || d.type === 'Attribute') && con(p, 'core')) n = Math.max(1, n - 1);
     if (d.type === 'Summon' && p.cls === 'Summoner') n = Math.max(1, n - 1);
     if (d.type === 'Weapon' && p.cls === 'Weapon Master' && p.level >= 2) n = Math.max(1, n - 1);
     return n;
@@ -413,7 +516,9 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
 
   // ---------- moving cards ----------
   const newCard = key => ({ id: uid++, key });
-  function toPile(card) { if (card && !CARDS[card.key].token) G.pile.push({ id: card.id, key: card.key }); }
+  function toPile(card) { if (card && !CARDS[card.key].token) (CARDS[card.key].cls ? G.cpile[CARDS[card.key].cls] : G.pile).push({ id: card.id, key: card.key }); }
+  const classLeft = p => G.cdeck[p.cls].length + G.cpile[p.cls].length;
+  function drawClass(p) { const k = p.cls; if (!G.cdeck[k].length) { G.cdeck[k] = shuffle(G.cpile[k]); G.cpile[k] = []; } if (!G.cdeck[k].length) return 0; p.hand.push(G.cdeck[k].pop()); return 1; }
   function drawCard(p, n = 1) {
     let got = 0;
     while (got < n) { if (!G.deck.length) { G.deck = shuffle(G.pile); G.pile = []; } if (!G.deck.length) break; p.hand.push(G.deck.pop()); got++; }
@@ -465,14 +570,17 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (d.out) return 0;
     if (d.immortal) { await say(you(d, 'are', 'is') + ' immortal and ' + (d.me ? 'take' : 'takes') + ' nothing.', { p: d.i }); return 0; }
     let x = preview(d, raw, o);
+    if (abil(d) === 'phantom' && !d.ability.used) { d.ability.used = true; await say((d.me ? 'Your' : poss(d)) + ' Phantom Step halves the hit.', { kind: 'block', p: d.i }); }
     if (x > 0 && !pierce && d.barrier && d.barrier.key === 'bubble') { scrap(d, d.barrier); await say((d.me ? 'Your' : poss(d)) + ' Bubble Shield pops and absorbs the hit.', { kind: 'block', p: d.i }); x = 0; }
     while (x > 0) {
       const locust = abil(d) === 'locust' && d.ability.locusts > 0;
       const step = d.hand.find(h => h.key === 'sidestep');
       const sidestep = !!step && canPay(d, 1);
-      if (!locust && !sidestep) break;
-      const a = await decide(d, { type: 'mitigate', dmg: x, locust: locust ? d.ability.locusts : 0, sidestep, by: by.i });
+      const wall = d.hand.find(h => h.key === 'absolute'), absolute = !!wall && canPay(d, 3);
+      if (!locust && !sidestep && !absolute) break;
+      const a = await decide(d, { type: 'mitigate', dmg: x, locust: locust ? d.ability.locusts : 0, sidestep, absolute, by: by.i });
       if (a === 'locust' && locust) { d.ability.locusts--; x = Math.max(0, x - 15); await say(you(d, 'lose') + ' a locust and cut' + (d.me ? '' : 's') + ' the hit to ' + x + '.', { kind: 'block', p: d.i }); }
+      else if (a === 'absolute' && absolute) { pay(d, 3); toPile(fromHand(d, wall.id)); d.stats.played.push('absolute'); x = 0; await say(you(d, 'use') + ' Absolute Defense.', { kind: 'big', p: d.i, card: 'absolute' }); }
       else if (a === 'sidestep' && sidestep) { pay(d, 1); toPile(fromHand(d, step.id)); d.stats.played.push('sidestep'); x = ceil5(x / 2); await say(you(d, 'Sidestep', 'Sidesteps') + ', halving the hit to ' + x + '.', { kind: 'block', p: d.i, card: 'sidestep' }); }
       else break;
     }
@@ -486,12 +594,31 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (mirror) await recoil('Mirror Plate');
     if (attr(d, 'shock')) { await recoil('Shock Therapy'); if (!summon && loseEnergy(by)) await say(you(by, 'lose') + ' 1 energy from hand.', { p: by.i }); }
     if (attr(d, 'poison') && !summon && !attr(by, 'hearty') && !by.poisoned) { by.poisoned = true; await say(you(by, 'are', 'is') + ' poisoned.', { kind: 'poison', p: by.i }); }
-    if (summon) { if (summon.key === 'bat' && heal(by, 5)) await say(you(by, 'heal') + ' 5 from Leech Bat.', { kind: 'heal', p: by.i }); return x; }
+    if (con(d, 'vow') && !summon) await damage(by, 10, d, "Martyr's Vow");
+    if (summon) { await summonGains(by, summon, true); return x; }
     await attackerGains(by, x);
+    if (wields(by, 'scythe') && heal(by, 5)) await say(you(by, 'heal') + ' 5 from Soul Scythe.', { kind: 'heal', p: by.i });
+    if (abil(by) === 'siphon' && loseEnergy(d)) { drawEnergy(by); await say(you(by, 'siphon') + ' 1 energy from ' + nm(d) + '.', { p: by.i }); }
+    for (const [has, n, why] of [[wields(by, 'spear'), 5, 'Storm Spear'], [abil(by) === 'nova', 10, 'Supernova']]) if (has) for (const q of alive()) if (q !== by && q !== d) await damage(q, n, by, why);
     if (by.ability && by.ability.key === 'copy' && d.ability && abil(d) !== 'copy' && abil(d) !== abil(by) && !by.out) {
       if (await decide(by, { type: 'copy', key: abil(d), from: d.i })) { by.ability = { id: by.ability.id, key: 'copy', copyOf: abil(d), ...enter(abil(d)) }; await say((by.me ? 'Your' : poss(by)) + ' Copy becomes ' + CARDS[by.ability.copyOf].name + '.', { p: by.i }); }
     }
     return x;
+  }
+  async function summonGains(by, s, onPlayer) {
+    const n = { bat: 5, reaper: 10 }[s.key]; if (n && heal(by, n)) await say(you(by, 'heal') + ' from ' + CARDS[s.key].name + ' (' + n + ').', { kind: 'heal', p: by.i });
+    if (onPlayer && attr(by, 'feast') && heal(by, 5)) await say(you(by, 'heal') + ' 5 from Shared Feast.', { kind: 'heal', p: by.i });
+  }
+  // A pair of cards came together: announce it, and the first time each game, set off its burst.
+  async function awaken(p) {
+    for (const t of techs(p)) {
+      if (p.out || G.winner !== null || p.woke.includes(t.name)) continue;
+      p.woke.push(t.name); await say(you(p, 'awaken') + ' ' + t.name + '! ' + CARDS[t.a].name + ' and ' + CARDS[t.b].name + '. ' + t.text, { kind: 'tech', p: p.i, tech: t.name });
+      if (t.fx.heal) { const h = heal(p, t.fx.heal); if (h) await say(you(p, 'heal') + ' ' + h + '.', { kind: 'heal', p: p.i }); }
+      if (t.fx.cards) drawCard(p, t.fx.cards);
+      if (t.fx.energy) drawEnergy(p, t.fx.energy);
+      if (t.fx.all) { for (const q of alive()) if (q !== p) await damage(q, t.fx.all, p, t.name); await settle(); }
+    }
   }
   async function attackerGains(by, x) {
     if (abil(by) === 'lifesteal') { const h = heal(by, ceil5(x / 2)); if (h) await say(you(by, 'steal') + ' ' + h + ' HP.', { kind: 'heal', p: by.i }); }
@@ -502,7 +629,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (!owner.summons.includes(s) || x <= 0) return;
     const dealt = Math.min(x, s.hp); s.hp -= x; if (by && by !== owner) by.stats.dealt += dealt;
     await say((owner.me ? 'Your' : poss(owner)) + ' ' + CARDS[s.key].name + ' takes ' + x + (why ? ' from ' + why : '') + (s.hp <= 0 ? ' and falls.' : '.'), { kind: 'damage', p: owner.i, s: s.id, amt: x });
-    if (s.hp <= 0) scrap(owner, s); else await spin(owner, s);
+    if (s.hp > 0) return spin(owner, s);
+    if (s.key === 'phoenix' && !s.reborn) { s.reborn = true; s.hp = s.maxHp; await say('Storm Phoenix rises again at full HP.', { kind: 'big', p: owner.i }); return; }
+    scrap(owner, s);
+    if (s.key === 'wisp' && heal(owner, 15)) await say(you(owner, 'heal') + ' 15 from Guiding Wisp.', { kind: 'heal', p: owner.i });
+    if (con(owner, 'bond')) { heal(owner, 10); drawCard(owner); await say(you(owner, 'heal') + ' 10 and draw' + (owner.me ? '' : 's') + ' 1 card from Alpha Bond.', { kind: 'heal', p: owner.i }); }
   }
   async function spin(p, s) { if (s.key !== 'wheel' || !p.summons.includes(s)) return; s.spins = (s.spins || 0) + 1; s.hp = s.maxHp; await say('Wheel of Motion spins (' + s.spins + '): full HP, +5 Attack.' + (s.spins === 6 ? ' It now turns on ' + nm(p) + '.' : ''), { p: p.i }); }
 
@@ -535,7 +666,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
 
   // ---------- Clash ----------
   const stancesFor = p => Object.keys(STANCES).filter(s => !(s === 'Counter' && wields(p, 'hammer')));
-  const power = f => sum(f.bids) + sum(f.ghost) + f.boost + (f.stance === 'Overpower' ? 2 : f.stance === 'Counter' ? (f.foe.stance === 'Overpower' ? 4 : -2) : 0) + (f.stance === 'Guard' && wields(f.p, 'parry') ? 1 : 0);
+  const power = f => sum(f.bids) + sum(f.ghost) + f.boost + (f.stance === 'Overpower' ? 2 : f.stance === 'Counter' ? (f.foe.stance === 'Overpower' ? 4 : -2) : 0) + edge(f.p, f.stance);
   async function clash(a, d, o) {
     const F = (p, atk) => ({ p, i: p.i, atk, stance: null, bids: [], ghost: [], boost: 0 });
     const A = F(a, o.aAtk), D = F(d, o.dAtk); A.foe = D; D.foe = A;
@@ -558,10 +689,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     const pw = () => { A.power = power(A); D.power = power(D); return A.power >= D.power ? [A, D] : [D, A]; };
     pw();
     await say((a.me ? 'You' : a.name) + ': ' + A.stance + ', ' + A.power + ' Power. ' + (d.me ? 'You' : d.name) + ': ' + D.stance + ', ' + D.power + ' Power.', { kind: 'reveal' });
-    for (;;) { // the side that is behind may Redline
-      const [w, l] = pw(), card = l.p.hand.find(h => h.key === 'redline');
-      if (!card || !canPay(l.p, 1) || !(await decide(l.p, { type: 'redline', mine: l.power, theirs: w.power, attacker: l === A, ult: !!o.ult }))) break;
-      pay(l.p, 1); toPile(fromHand(l.p, card.id)); l.p.stats.played.push('redline'); l.boost += 2; pw(); await say(you(l.p, 'Redline', 'Redlines') + ' to ' + l.power + ' Power.', { kind: 'reveal', p: l.i, card: 'redline' });
+    for (;;) { // the side that is behind may add Power
+      const [w, l] = pw(), keys = [...new Set(l.p.hand.map(h => h.key))].filter(k => CARDS[k].plus && canPay(l.p, CARDS[k].cost) && (!CARDS[k].stance || CARDS[k].stance === l.stance));
+      const k = keys.length ? await decide(l.p, { type: 'power', cards: keys, mine: l.power, theirs: w.power, attacker: l === A, ult: !!o.ult }) : null;
+      if (!keys.includes(k)) break;
+      pay(l.p, CARDS[k].cost); toPile(fromHand(l.p, l.p.hand.find(h => h.key === k).id)); l.p.stats.played.push(k); l.boost += CARDS[k].plus; pw(); await say(you(l.p, 'play') + ' ' + CARDS[k].name + ' and ' + (l.p.me ? 'go' : 'goes') + ' to ' + l.power + ' Power.', { kind: 'reveal', p: l.i, card: k });
     }
     let [w, l] = pw(), invaded = false;
     for (let k = 0; k < P.length && !invaded; k++) {
@@ -591,6 +723,9 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (p.cls === 'Brawler' && p.level >= 2 && drawEnergy(p)) await say(you(p, 'draw') + ' 1 energy from Momentum.', { p: p.i });
     await levels(p);
     if (abil(p) === 'countdown') await tick(p, 'win');
+    if (attr(p, 'adren') && heal(p, 10)) await say(you(p, 'heal') + ' 10 from Adrenaline.', { kind: 'heal', p: p.i });
+    if (con(p, 'belt') && drawCard(p)) await say(you(p, 'draw') + ' 1 card from Championship Belt.', { p: p.i });
+    if (wields(p, 'breaker') && q.weapons.length) { const t = q.weapons[Math.floor(rng() * q.weapons.length)]; scrap(q, t); await say(you(p, 'break') + ' ' + CARDS[t.key].name + ' with Sword Breaker.', { kind: 'big', p: p.i }); }
     if (wields(p, 'whip') && loseEnergy(q)) await say(you(q, 'lose') + ' 1 energy to Chain Whip.', { p: q.i });
     if (w.stance === 'Guard' && p.barrier && p.barrier.key === 'buckler') { drawCard(p); await say(you(p, 'draw') + ' 1 card from Buckler.', { p: p.i }); }
     if (abil(p) === 'magnetize' && q.weapons.length) {
@@ -608,9 +743,9 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       const d = P[ref.p];
       if (ref.s) {
         const s = d.summons.find(x => x.id === ref.s); if (!s) return;
-        const x = ceil5(o.val(d) / (halve ? 2 : 1));
-        await hurtSummon(d, s, x, o.by);
-        if (x > 0) { if (o.summon) { if (o.summon.key === 'bat' && heal(o.by, 5)) await say(you(o.by, 'heal') + ' 5 from Leech Bat.', { kind: 'heal', p: o.by.i }); } else await attackerGains(o.by, x); }
+        const x = vsSummon(d, ceil5(o.val(d) / (halve ? 2 : 1)), o.pierce);
+        if (x > 0) await hurtSummon(d, s, x, o.by); else await say('Steel Bastion shields ' + CARDS[s.key].name + '.', { kind: 'block', p: d.i });
+        if (x > 0) { if (o.summon) await summonGains(o.by, o.summon); else await attackerGains(o.by, x); }
         return;
       }
       const g = !o.ignoreGuard && guardian(d);
@@ -624,7 +759,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
         const canContest = o.contestable && d.energy.length > 0 && !d.immortal;
         if (!quick.length && !warpTo && !canContest) break;
         const r = await decide(d, { type: 'react', by: o.by.i, summon: o.summon ? o.summon.key : null, raw: o.val(d), dmg: preview(d, o.val(d), { halve, pierce: o.pierce }), quick, warpTo, canContest, deal: !!dealWith(d, o.by, 'nocontest'), myAtk: attackOf(d, o.by) });
-        if (r.a === 'quick') { toPile(fromHand(d, qr.id)); d.stats.played.push('quick'); await playCard(d, r.card, { quick: true, replace: r.replace }); continue; }
+        if (r.a === 'quick') { toPile(fromHand(d, qr.id)); d.stats.played.push('quick'); await playCard(d, r.card, { quick: true, replace: r.replace }); if (d.out || o.by.out || G.winner !== null || (o.summon && !o.by.summons.includes(o.summon))) return; continue; }
         if (r.a === 'warp' && warpTo) {
           pay(d, 1); warped.add(d.i);
           if (!warpTo.length) { halve = true; await say(you(d, 'warp') + ' space. With nowhere to send it, the hit is halved.', { kind: 'block', p: d.i }); continue; }
@@ -660,7 +795,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   async function playerAttack(p, ref) {
     if (!targets(p, { ignoreGuard: abil(p) === 'lockon' }).some(t => t.p === ref.p && t.s === ref.s)) throw Error('illegal target');
     if (!(await truceCheck(p, P[ref.p]))) return;
-    const o = {};
+    const o = {}, again = abil(p) === 'after';
     const wind = abil(p) === 'windup' ? p.ability.wind || 0 : 0, uac = p.attributes.find(a => a.key === 'uac');
     if (wind || (uac && p.ability)) {
       const base = attackOf(p, P[ref.p]);
@@ -670,13 +805,15 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     }
     await say(you(p, 'attack') + ' ' + label(ref) + '.', { kind: 'attack', p: p.i, t: ref });
     o.rev = [];
-    for (let i = 0; i < p.weapons.length; i++) if (p.weapons[i].key === 'revolver') { const r = roll(6); o.rev[i] = r > 4 ? 20 : r > 2 ? 10 : 0; await say("Gambler's Revolver rolls " + r + ': +' + o.rev[i] + '.', { kind: 'dice', p: p.i }); }
+    for (let i = 0; i < p.weapons.length; i++) if (p.weapons[i].key === 'revolver') { const r = roll(6); o.rev[i] = r > 4 ? 20 : r > 2 ? 10 : 0; await say("Gambler's Revolver rolls " + r + ': ' + (r === 1 ? 'it backfires!' : '+' + o.rev[i] + '.'), { kind: 'dice', p: p.i }); if (r === 1) { await damage(p, 10, null, "Gambler's Revolver"); p.lastBy = null; await settle(); if (p.out || G.winner !== null) return; } }
     if (attr(p, 'crit')) { const r = roll(20); o.crit = r >= 16; await say('Critical Strike rolls ' + r + (o.crit ? ': Attack doubled!' : ': no effect.'), { kind: 'dice', p: p.i }); }
     // Lock in the Ability bonus, since Ultimate Ability Creation and wind counters are spent now.
     const snap = P.map(q => attackOf(p, q, o));
     if (o.uac) { scrap(p, uac); await say(you(p, 'spend') + ' Ultimate Ability Creation.', { p: p.i }); }
     await resolveAttack({ by: p, val: q => snap[q.i], ref, contestable: true, pierce: wields(p, 'blade'), ignoreGuard: abil(p) === 'lockon' });
     await settle();
+    const d = P[ref.p];
+    if (!ref.s && again && !p.out && !d.out && G.winner === null) { await say('Afterimage strikes ' + nm(d) + ' again.', { kind: 'attack', p: p.i, t: ref }); await hit(d, 20, { by: p, kind: 'hit' }); await settle(); }
   }
   async function summonAttacks(p, all) {
     for (const s of [...p.summons]) {
@@ -715,12 +852,16 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (d.type === 'Barrier') p.barrier = card;
     if (d.type === 'Contract') { p.contract = card; card.t = 0; }
     if (d.type === 'Summon') { card.hp = card.maxHp = card.key === 'stampede' ? 10 * x + (p.cls === 'Summoner' ? 10 : 0) : d.hp; card.fresh = true; card.t = 0; p.summons.push(card); p.played.Summon++; }
+    const queen = card.key === 'impqueen' && p.summons.length < smSlots(p); if (queen) p.summons.push({ ...newCard('imp'), hp: 10, maxHp: 10, t: 0, fresh: true });
     p.stats.cards++; p.stats.played.push(card.key);
     await say(you(p, 'play') + ' ' + d.name + (n ? ' for ' + spent + ' energy' : ' for free') + (spent > n ? ' (cost ' + n + ', the extra ' + (spent - n) + ' is lost)' : '') + '.', { kind: 'play', p: p.i, card: card.key });
     if (card.key === 'hearty') { p.poisoned = false; const h = heal(p, 15); if (h) await say(you(p, 'heal') + ' ' + h + '.', { kind: 'heal', p: p.i }); }
+    if (card.key === 'titan') { p.maxHp += 30; heal(p, 30); }
+    if (card.key === 'notes') drawCard(p);
+    if (d.type === 'Weapon' && attr(p, 'sheath') && drawCard(p)) await say(you(p, 'draw') + ' 1 card from Quickdraw Sheath.', { p: p.i });
     if (card.key === 'tank') { [p.ability, ...p.attributes].filter(Boolean).forEach(k => scrap(p, k)); p.maxHp += 30; heal(p, 30); }
     if (card.key === 'talent') await playCard(p, o.pick, { free: true });
-    await levels(p);
+    await levels(p); await awaken(p);
   }
 
   // ---------- Ultimates ----------
@@ -774,20 +915,24 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     return put;
   }
   async function turn(p) {
-    G.turnNo = (G.turnNo || 0) + 1; p.defending = false; p.link = null; p.windTurn = false; p.slip = null; p.summons.forEach(s => s.fresh = false);
+    G.turnNo = (G.turnNo || 0) + 1; p.defending = false; p.link = null; p.windTurn = false; p.slip = null; if (p.ability) p.ability.used = false; p.summons.forEach(s => s.fresh = false);
     if (p.out) { if (drawEnergy(p)) await say((p.me ? 'Your ghost draws' : 'The ghost of ' + p.name + ' draws') + ' 1 energy.', { kind: 'ghost', p: p.i, quiet: true }); return; }
     G.phase = 'Draw';
     await say(p.me ? 'Your turn.' : p.name + "'s turn.", { kind: 'turn', p: p.i });
     if (con(p, 'overtime') && p.contract.t < 4) p.contract.t++;
     if (p.domain === 2) { p.domain = 1; await say('Domain closes in on everyone else.', { kind: 'big', p: p.i }); for (const q of alive()) if (q !== p) await damage(q, 10, p, 'Domain'); await settle(); if (G.winner !== null) return; }
     if (p.cls === 'Spirit' && p.level >= 2 && heal(p, 5)) await say(you(p, 'heal') + ' 5 from Afterglow.', { kind: 'heal', p: p.i });
-    let en = 1 + (p.cls === 'Specialist' && p.level >= 2 ? 1 : 0), cd = 1, sets = setLimit(p);
+    if (G.round >= 12) { // sudden death, so no game can go on forever
+      const n = 10 * (G.round - 11); await damage(p, n, null, 'sudden death'); if (p.hp <= 0) p.lastBy = null; await settle(); if (p.out || G.winner !== null) return;
+    }
+    let en = 1 + (p.cls === 'Specialist' && p.level >= 2 ? 1 : 0) + (attr(p, 'conduit') ? 1 : 0), cd = 1, sets = setLimit(p);
     if (con(p, 'blood')) { if (!p.immortal) { p.hp = Math.max(0, p.hp - 5); p.lastBy = null; await say(you(p, 'pay') + ' 5 HP to Blood Price.', { kind: 'damage', p: p.i, amt: 5 }); await levels(p); await settle(); if (p.out || G.winner !== null) return; } en++; }
     // Rules Lawyer needs somebody to catch: CPUs sometimes cheat while a person has it in play.
     const judge = p.human ? null : P.find(q => q.human && !q.out && abil(q) === 'lawyer');
     if (judge && rng() < 0.35) { p.slip = ['energy', 'card', 'set'][Math.floor(rng() * 3)]; if (p.slip === 'energy') en++; if (p.slip === 'card') cd++; if (p.slip === 'set') sets++; }
-    const gc = drawCard(p, cd), ge = drawEnergy(p, en);
-    await say(you(p, 'draw') + ' ' + plural(gc, 'card') + ' and ' + ge + ' energy.', { p: p.i, quiet: true });
+    const own = classLeft(p) && await decide(p, { type: 'draw', left: classLeft(p) }) === 'class' ? drawClass(p) : 0;
+    const gc = drawCard(p, cd - own) + own, ge = drawEnergy(p, en);
+    await say(you(p, 'draw') + ' ' + plural(gc, 'card') + (own ? ' (' + p.cls + ' deck)' : '') + ' and ' + ge + ' energy.', { p: p.i, quiet: true });
     G.phase = 'Energy';
     const put = await setEnergy(p, sets, 'turn');
     if (put && !p.me) await say(p.name + ' sets ' + put + ' energy (' + sum(p.board) + ' on board).', { p: p.i, quiet: true });
@@ -803,7 +948,7 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
       G.phase = 'Combat';
       if (G.round === 1 && r.a !== 'charge') throw Error('round 1 is Charge only');
       if (r.a === 'attack') { if (p.barrier && p.barrier.key === 'fortress') throw Error('Fortress blocks Attack'); await playerAttack(p, r.t); }
-      else if (r.a === 'defend') { if (G.round >= 6) throw Error('no Defend in Showdown'); p.defending = true; p.poisoned = false; drawCard(p); await say(you(p, 'defend') + ' and draw' + (p.me ? '' : 's') + ' 1 card.', { kind: 'block', p: p.i }); }
+      else if (r.a === 'defend') { if (con(p, 'pact')) throw Error('no Defend with Dragon\'s Pact'); if (G.round >= 6) throw Error('no Defend in Showdown'); p.defending = true; p.poisoned = false; drawCard(p); await say(you(p, 'defend') + ' and draw' + (p.me ? '' : 's') + ' 1 card.', { kind: 'block', p: p.i }); }
       else if (r.a === 'charge') { const n = drawEnergy(p, 2); await say(you(p, 'charge') + ' and draw' + (p.me ? '' : 's') + ' ' + n + ' energy.', { kind: 'charge', p: p.i }); await setEnergy(p, 1, 'charge'); }
       else if (r.a === 'regen') { if (abil(p) !== 'heavyregen') throw Error('no Heavy Regenerate'); const h = heal(p, 25); await say(you(p, 'heal') + ' ' + h + ' with Heavy Regenerate.', { kind: 'heal', p: p.i }); }
       else throw Error('unknown action');
@@ -814,7 +959,8 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     if (G.winner !== null || p.out) return;
     G.phase = 'End';
     if (p.hand.length > 7) { const ids = await decide(p, { type: 'discard', n: p.hand.length - 7 }); if (ids.length !== p.hand.length - 7) throw Error('wrong discard'); ids.forEach(id => toPile(fromHand(p, id))); await say(you(p, 'discard') + ' ' + plural(ids.length, 'card') + '.', { p: p.i, quiet: true }); }
-    if (attr(p, 'regen') && heal(p, 5)) await say(you(p, 'regenerate') + ' 5.', { kind: 'heal', p: p.i });
+    for (const [has, n, why] of [[attr(p, 'regen'), 5, 'Regenerate'], [attr(p, 'flame'), 10, 'Eternal Flame'], [p.barrier && p.barrier.key === 'aegis', 5, 'Living Aegis']]) { const h = has && heal(p, n); if (h) await say(you(p, 'heal') + ' ' + h + ' from ' + why + '.', { kind: 'heal', p: p.i }); }
+    for (const s of p.summons) if (s.key === 'hydra' && s.hp < s.maxHp) { s.hp = s.maxHp; await say('Marsh Hydra heals to full.', { p: p.i }); }
     if (p.poisoned) { const by = p.lastBy; await damage(p, 5, null, 'poison'); if (p.hp <= 0) p.lastBy = null; else p.lastBy = by; await settle(); if (p.out || G.winner !== null) return; }
     for (const s of [...p.summons]) if (s.key === 'jugg') { if (s.playedTurn === undefined) s.playedTurn = G.turnNo; else if (++s.t >= 3) { scrap(p, s); await say((p.me ? 'Your' : poss(p)) + ' Juggernaut burns out.', { p: p.i }); } }
     if (con(p, 'overtime') && p.contract.t === 3) { p.contract.t = 4; await say((p.me ? 'Your' : poss(p)) + ' Overtime pays off: +20 Attack from now on.', { kind: 'level', p: p.i }); }
@@ -830,10 +976,11 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
   }
 
   async function run() {
-    for (const [k, d] of Object.entries(CARDS)) if (!d.token) for (let i = 0; i <= (DOUBLES[d.type] || 0); i++) G.deck.push(newCard(k));
+    for (const [k, d] of Object.entries(CARDS)) if (d.cls) { if (seats.some(s => s.cls === d.cls)) (G.cdeck[d.cls] = G.cdeck[d.cls] || []).push(newCard(k)); } else if (!d.token) for (let i = 0; i <= (DOUBLES[d.type] || 0); i++) G.deck.push(newCard(k));
     [[1, 28], [2, 14], [3, 6]].forEach(([v, n]) => { while (n--) G.edeck.push({ id: uid++, v }); });
     shuffle(G.deck); shuffle(G.edeck);
-    P.forEach(p => { drawCard(p, 5); drawEnergy(p, 2); });
+    for (const k in G.cdeck) { shuffle(G.cdeck[k]); G.cpile[k] = []; }
+    P.forEach(p => { drawCard(p, 3); drawClass(p); drawClass(p); drawEnergy(p, 2); });
     G.first = G.cur = Math.floor(rng() * P.length);
     P.forEach(p => { if (p.i !== G.first) drawEnergy(p, 1); });
     for (const p of P) {
@@ -852,17 +999,17 @@ function create({ seed, seats, ask, onEvent, viewer = seats.findIndex(s => s.hum
     }
     G.phase = 'Over'; return G;
   }
-  Object.assign(G, { run, alive, abil, attr, wields, con, inPlay, attackOf, attackParts, summonAtk, barrierOf, preview, guardian, cost, payment, canPay, blocked, mustReplace, dealWith, dealOf, targets, ultBlocked, blades, stancesFor, wpSlots, smSlots, IN_PLACE });
+  Object.assign(G, { run, edge, vsSummon, classLeft, alive, abil, attr, wields, con, inPlay, holds, techs, attackOf, attackParts, summonAtk, barrierOf, preview, guardian, cost, payment, canPay, blocked, mustReplace, dealWith, dealOf, targets, ultBlocked, blades, stancesFor, wpSlots, smSlots, IN_PLACE });
   return G;
 }
-root.Showdown = { CARDS, CLASSES, STANCES, DEALS, create, ceil5, sum };
+root.Showdown = { CARDS, TECHS, CLASSES, STANCES, DEALS, create, ceil5, sum };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
 /* CPU players. They read only what a person at the table could see: boards, HP, hand sizes and
    their own cards. They never look at another player's hand, energy values or face-down bid. */
 (function (root) {
-const { CARDS, STANCES, sum } = root.Showdown;
+const { CARDS, TECHS, STANCES, sum } = root.Showdown;
 const STYLES = {
   bruiser: { name: 'Rook', title: 'Bruiser', text: 'Attacks early, overpowers often, hits whoever looks dangerous.', stance: { Overpower: 6, Guard: -3, Counter: 0 }, spend: 1.6, contest: 3, def: .6, atk: 1.3, mode: 'threat', noise: 4 },
   wall: { name: 'Marlow', title: 'Wall', text: 'Builds barriers and guardians, guards in a Clash, waits you out.', stance: { Overpower: -3, Guard: 6, Counter: 0 }, spend: 2.4, contest: 2, def: 1.7, atk: .85, mode: 'weak', noise: 3 },
@@ -886,13 +1033,12 @@ function planClash(G, p, opp, { attacker, myAtk, oppAtk, min, ult, stances }) {
     foes.push({ st: os[Math.floor(G.rng() * os.length)], v });
   }
   let best = null;
-  const plus = q => G.wields(q, 'parry') ? 1 : 0;
   for (const mine of stances) for (const [t, set] of subsets(p.energy, 9)) {
     if (set.length < min) continue;
     let ev = 0;
     for (const f of foes) {
-      const a = t + (mine === 'Overpower' ? 2 : mine === 'Guard' ? plus(p) : f.st === 'Overpower' ? 4 : -2);
-      const b = f.v + (f.st === 'Overpower' ? 2 : f.st === 'Guard' ? plus(opp) : mine === 'Overpower' ? 4 : -2);
+      const a = t + (mine === 'Overpower' ? 2 : mine === 'Guard' ? 0 : f.st === 'Overpower' ? 4 : -2) + G.edge(p, mine);
+      const b = f.v + (f.st === 'Overpower' ? 2 : f.st === 'Guard' ? 0 : mine === 'Overpower' ? 4 : -2) + G.edge(opp, f.st);
       if (attacker ? a >= b : a > b) { const x = ult ? 25 : G.preview(opp, myAtk, { mult: STANCES[f.st].mult }); ev += x + (x >= opp.hp ? 30 : 0) + 3; }
       else { const x = ult ? 25 : G.preview(p, oppAtk, { mult: STANCES[mine].mult }); ev -= x + (x >= p.hp ? 60 : 0); }
     }
@@ -902,54 +1048,79 @@ function planClash(G, p, opp, { attacker, myAtk, oppAtk, min, ult, stances }) {
   return best;
 }
 
+// What a card in one of p's single slots or attributes adds to Attack and Barrier, by trying it on.
+function tryOn(G, p, card) {
+  const t = CARDS[card.key].type, slot = { Ability: 'ability', Barrier: 'barrier', Contract: 'contract' }[t], was = slot ? p[slot] : p.attributes;
+  const off = () => { if (slot) p[slot] = null; else p.attributes = was.filter(a => a !== card); }; off();
+  const a = G.attackOf(p, null), b = G.barrierOf(p);
+  if (slot) p[slot] = { key: card.key, locusts: 3, wind: 0, met: {}, t: 0 }; else p.attributes = [...p.attributes, card];
+  const r = { atk: G.attackOf(p, null) - a, bar: G.barrierOf(p) - b }; if (slot) p[slot] = was; else p.attributes = was; return r;
+}
+const wv = k => ({ hammer: 20, stick: 13, blade: 12, whip: 12, sword: 10, revolver: 8, daggers: 8, parry: 7, axe: 27, moon: 14, lash: 9, breaker: 14 })[k] ?? CARDS[k].atk;
+// Worth beyond plain Attack and Barrier, for the newer cards.
+const extra = (p, k, foes, s) => ({ after: 15 * s.atk, phantom: 11 * s.def, champ: 5, dance: p.weapons.length > 1 ? 4 : 1, siphon: 6, nova: 5 * (foes.length - 1), lance: 5, rage: 3, veng: 4, titan: 20, trance: 4, adren: 9, jaw: 10, ember: p.hp > 50 ? 5 : 0, flame: 15 * s.def, whistle: 4 * p.summons.length + 3, feast: 4 * p.summons.length + 1,
+  conduit: early(p) ? 11 : 6, notes: 4, forge: 2, sheath: 5, focus: 2, vow: 9, bond: 5 + 4 * p.summons.length, belt: 6, arsenal: 14, core: 6, pact: -2 }[k] ?? 0);
+const early = p => p.hp > 50;
 function cardScore(G, p, card, x) {
   const s = st(p), k = card.key, d = CARDS[k], foes = G.alive().filter(q => q !== p), miss = p.maxHp - p.hp;
   const base = G.attackOf(p, null);
   const abilVal = key => ({ lockon: 10 * s.atk, warp: 9 * s.def, locust: 13 * s.def, windup: 9 * s.atk, lifesteal: 12, copy: foes.some(q => q.ability) ? 5 : 2, countdown: 11 * s.atk, lawyer: -9,
-    heavyregen: (miss >= 25 ? 9 : 4) + (foes.some(q => q.cls === 'Spirit') ? 6 : 0), magnetize: 7 + (foes.some(q => q.weapons.length) ? 3 : 0), immortal: p.hp <= 50 ? 17 : 5 }[key] ?? 0);
+    heavyregen: (miss >= 25 ? 9 : 4) + (foes.some(q => q.cls === 'Spirit') ? 6 : 0), magnetize: 7 + (foes.some(q => q.weapons.length) ? 3 : 0), immortal: p.hp <= 50 ? 17 : 5 }[key] ?? tryOn(G, p, { key }).atk * s.atk + extra(p, key, foes, s));
   if (d.type === 'Weapon') {
     const had = p.weapons, rep = G.mustReplace(p, card), out = weakest(G, p, rep);
     p.weapons = [...had.filter(w => w !== out), card];
-    let v = (G.attackOf(p, null) - base) * s.atk + (p.weapons.some(w => w.key === 'revolver') ? 9 : 0) - (had.some(w => w.key === 'revolver') ? 9 : 0);
+    let v = (G.attackOf(p, null) - base) * s.atk + (p.weapons.some(w => w.key === 'revolver') ? 8 : 0) - (had.some(w => w.key === 'revolver') ? 8 : 0);
     p.weapons = had;
-    if (k === 'blade' && foes.some(q => q.barrier)) v += 6; if (k === 'whip') v += 3; if (k === 'parry') v += 3;
+    if (k === 'blade' && foes.some(q => q.barrier)) v += 6; if (k === 'whip') v += 3; if (k === 'parry') v += 3; if (k === 'brass') v += 4; if (k === 'scythe' || k === 'breaker') v += 4; if (k === 'spear') v += 3 * (foes.length - 1); if (k === 'axe' && foes.some(q => q.hp <= 40)) v += 9;
     if (p.cls === 'Weapon Master' && p.level < 3) v += 7;
     return v;
   }
-  if (d.type === 'Barrier') { const val = b => ({ iron: 11, buckler: 7, bubble: 9, mirror: 9, fortress: p.hp < 45 && s.def > 1 ? 15 : 2 }[b.key]) * s.def; return val(card) - (p.barrier ? val(p.barrier) + 1 : 0); }
+  if (d.type === 'Barrier') { const val = b => ({ iron: 11, buckler: 7, bubble: 9, mirror: 9, fortress: p.hp < 45 && s.def > 1 ? 15 : 2 }[b.key] ?? tryOn(G, p, b).bar + ({ aegis: 7, bastion: p.summons.length * 3, shroud: 3, prism: 2 }[b.key] || 0) + tryOn(G, p, b).atk * s.atk / s.def) * s.def; return val(card) - (p.barrier ? val(p.barrier) + 1 : 0); }
   if (d.type === 'Ability') { const cur = G.abil(p); return abilVal(k) - (cur ? abilVal(cur) + (p.ability.wind || 0) * 6 + 3 : 0) + (p.cls === 'Specialist' && p.level < 3 ? 7 : 0); }
   if (d.type === 'Attribute') {
-    const v = { crit: base * .28, shock: 6 * s.def, mitosis: p.hp < 60 ? 15 : 9, poison: 5, hearty: Math.min(15, miss) + 2 + (p.poisoned ? 6 : 0), regen: 8, uac: G.abil(p) && ['windup', 'countdown', 'lockon'].includes(G.abil(p)) ? 9 : 1 }[k];
+    const v = { crit: base * .28, shock: 6 * s.def, mitosis: p.hp < 60 ? 15 : 9, poison: 5, hearty: Math.min(15, miss) + 2 + (p.poisoned ? 6 : 0), regen: 8, uac: G.abil(p) && ['windup', 'countdown', 'lockon', 'overdrive', 'champ', 'nova'].includes(G.abil(p)) ? 9 : 1 }[k] ?? tryOn(G, p, card).atk * s.atk + extra(p, k, foes, s);
     return v + (p.cls === 'Specialist' && p.level < 3 ? 7 : 0) - (p.attributes.length >= 3 ? 7 : 0);
   }
   if (d.type === 'Summon') {
     const hp = k === 'stampede' ? 10 * x + (p.cls === 'Summoner' ? 10 : 0) : d.hp, atk = k === 'stampede' ? hp / 2 : d.atk;
-    let v = atk * .9 * s.atk + hp * .15 + (d.guardian ? 6 * s.def : 0) + (k === 'bat' ? 3 : 0) + (p.cls === 'Summoner' ? 5 + (p.level < 3 ? 6 : 0) : 0);
+    let v = atk * .9 * s.atk + hp * .15 + (d.guardian ? 6 * s.def : 0) + ({ bat: 3, reaper: 7, phoenix: 9, hydra: 7, wisp: 5, matriarch: 4 * Math.min(2, p.summons.length), impqueen: p.summons.length < G.smSlots(p) - 1 ? 6 : 0 }[k] || 0) + (G.attr(p, 'whistle') ? 4 : 0) + (p.cls === 'Summoner' ? 5 + (p.level < 3 ? 6 : 0) : 0);
     const out = weakest(G, p, G.mustReplace(p, card)); if (out) v -= (out.key === 'wheel' && out.spins >= 5 ? -20 : G.summonAtk(p, out) * .9 + out.hp * .15 + 2);
     return v;
   }
   if (d.type === 'Contract') {
     if (k === 'talent') return p.hand.some(h => CARDS[h.key].type === 'Ability' && CARDS[h.key].cost >= 2) && !p.ability ? 11 : -5;
     if (k === 'mutual') return foes.length > 1 ? 5 : -5;
-    return { tank: 24 - (p.ability ? abilVal(G.abil(p)) : 0) - p.attributes.length * 6 - (p.cls === 'Specialist' ? 8 : 0), overtime: G.round <= 3 ? 9 : 0, blood: p.hp > 60 && G.round <= 4 ? 5 : -5, glass: 13 * s.atk - (p.hp < 40 ? 9 : 0) }[k];
+    return { tank: 24 - (p.ability ? abilVal(G.abil(p)) : 0) - p.attributes.length * 6 - (p.cls === 'Specialist' ? 8 : 0), overtime: G.round <= 3 ? 9 : 0, blood: p.hp > 60 && G.round <= 4 ? 5 : -5, glass: 13 * s.atk - (p.hp < 40 ? 9 : 0) }[k] ?? tryOn(G, p, card).atk * s.atk + extra(p, k, foes, s);
   }
   return -9;
 }
 function weakest(G, p, list) {
   if (!list.length) return null;
-  const v = c => { const d = CARDS[c.key]; if (d.type === 'Summon') return c.key === 'wheel' && c.spins >= 5 ? -9 : G.summonAtk(p, c) + c.hp * .2; if (d.type === 'Weapon') return ({ hammer: 20, stick: 13, blade: 12, whip: 12, sword: 10, revolver: 10, daggers: 9, parry: 7 })[c.key]; return ({ mitosis: 15, crit: 10, regen: 8, shock: 6, uac: 5, poison: 5, hearty: 1 })[c.key] ?? 5; };
+  const v = c => { const d = CARDS[c.key]; if (d.type === 'Summon') return c.key === 'wheel' && c.spins >= 5 ? -9 : G.summonAtk(p, c) + c.hp * .2; if (d.type === 'Weapon') return wv(c.key); return ({ mitosis: 15, crit: 10, regen: 8, shock: 6, uac: 5, poison: 5, hearty: 1, notes: 0, titan: 6, sheath: 4 })[c.key] ?? CARDS[c.key].cost * 4; };
   return [...list].sort((a, b) => v(a) - v(b))[0];
+}
+// What a card adds by completing a technique. Lasting Attack and Barrier already count once the pair is in play.
+function techScore(G, p, card) {
+  let v = 0; const foes = G.alive().length - 1;
+  for (const t of TECHS) {
+    const mate = t.a === card.key ? t.b : t.b === card.key ? t.a : null; if (!mate) continue;
+    const f = t.fx, burst = p.woke.includes(t.name) ? 0 : (f.all || 0) * foes * .6 + Math.min(f.heal || 0, p.maxHp - p.hp) * .6 + (f.cards || 0) * 4 + (f.energy || 0) * 4;
+    if (G.holds(p, mate)) v += burst + (f.edge || 0) * 4; else if (p.hand.some(h => h.key === mate)) v += (burst + (f.atk || 0) + (f.bar || 0) + (f.edge || 0) * 4) * .3;
+  }
+  return v;
 }
 function bestPlay(G, p) {
   let best = null;
-  const holds = ['sidestep', 'redline', 'secondwind', 'invade'].some(k => p.hand.some(h => h.key === k)) || G.abil(p) === 'warp';
+  const keepBack = Math.min(9, ...p.hand.filter(h => CARDS[h.key].type === 'Reaction' && CARDS[h.key].cost).map(h => CARDS[h.key].cost), G.abil(p) === 'warp' ? 1 : 9), have = sum(p.board);
+  // A big card that is nearly affordable is worth waiting for.
+  const save = Math.max(0, ...p.hand.filter(h => typeof CARDS[h.key].cost === 'number' && !['Reaction', 'Contract'].includes(CARDS[h.key].type)).map(h => { const n = G.cost(p, h); return n >= 4 && n > have && n - have <= 2 ? cardScore(G, p, h, 0) - n * 1.2 : 0; }));
   const saveUlt = p.level === 3 && !p.ultUsed ? root.Showdown.CLASSES[p.cls].cost : 0;
   for (const card of p.hand) {
     if (G.blocked(p, card)) continue;
     const xs = CARDS[card.key].cost === 'X' ? [1, 2, 3, 4].filter(x => G.canPay(p, x)) : [0];
     for (const x of xs) {
       const n = G.cost(p, card, x), spent = sum(G.payment(p, n)), left = sum(p.board) - spent;
-      const v = cardScore(G, p, card, x) - n * 1.2 - (spent - n) * 1.5 - (holds && left < 1 && spent ? 4 : 0) - (saveUlt && left < saveUlt && spent ? 7 : 0);
+      const v = cardScore(G, p, card, x) + techScore(G, p, card) - n * 1.2 - (spent - n) * 1.5 - (keepBack < 9 && left < keepBack && have >= keepBack && spent ? 4 : 0) - (spent ? save * .45 : 0) - (saveUlt && left < saveUlt && spent ? 7 : 0);
       if (v > 1.5 && (!best || v > best.v)) best = { v, card, x };
     }
   }
@@ -960,7 +1131,7 @@ function rateTarget(G, p, t, atk, o = {}) {
   if (G.dealWith(p, q, 'truce')) return -999;
   if (t.s) {
     const m = q.summons.find(z => z.id === t.s), kill = atk >= m.hp;
-    return (kill ? 5 + G.summonAtk(q, m) * .7 : 1) + (CARDS[m.key].guardian ? 6 : 0) - Math.max(0, atk - m.hp) * .12 + G.rng() * 2;
+    return G.vsSummon(q, atk) <= 0 ? -20 : (kill ? 5 + G.summonAtk(q, m) * .7 : 1) + (CARDS[m.key].guardian ? 6 : 0) - Math.max(0, atk - m.hp) * .12 + G.rng() * 2;
   }
   const dmg = o.chip ? G.preview(q, atk) : G.preview(q, atk, { pierce: G.wields(p, 'blade') });
   let v = dmg + (dmg >= q.hp ? 40 : 0);
@@ -978,13 +1149,14 @@ const top = (list, f) => { let b = null, bv = -Infinity; for (const x of list) {
 function decide(p, r, G) {
   const s = st(p), foes = G.alive().filter(q => q !== p);
   switch (r.type) {
+    case 'draw': return p.hand.length > 1 && G.rng() < .35 ? 'main' : 'class';
     case 'set': {
       if (r.why === 'charge' && p.board.length >= 4) return null;
       const need = Math.max(0, ...p.hand.map(h => { const d = CARDS[h.key]; return d.type === 'Reaction' ? d.cost : d.cost === 'X' ? 3 : G.con(p, 'tank') && ['Ability', 'Attribute'].includes(d.type) ? 0 : d.type === 'Contract' && p.contract ? 0 : G.cost(p, h); }), p.level === 3 && !p.ultUsed ? root.Showdown.CLASSES[p.cls].cost : 0);
       const have = sum(p.board), sorted = [...p.energy].sort((a, b) => a.v - b.v);
       if (have >= need + 1 && have >= 3) return p.energy.length > 4 ? sorted[0].id : null;
       if (p.energy.length === 1 && G.round > 2 && have >= 2 && G.rng() < .5) return null;
-      return (sorted.find(e => have + e.v >= Math.min(need, 3)) || sorted[sorted.length - 1]).id;
+      return (sorted.find(e => have + e.v >= need) || sorted[sorted.length - 1]).id;
     }
     case 'main': return main(G, p, s, foes);
     case 'boost': { const big = r.wind && (r.wind >= 2 || r.t.s || G.players[r.t.p].hp <= r.base + r.windVal || s.mode !== 'value'); return { wind: !!big, uac: r.uac && r.bonus + (big ? r.windVal : 0) >= 10 }; }
@@ -1007,20 +1179,20 @@ function decide(p, r, G) {
     }
     case 'clash': { const b = planClash(G, p, G.players[r.opp], { attacker: r.role === 'attacker', myAtk: r.myAtk, oppAtk: r.oppAtk, min: r.min, ult: r.ult, stances: r.stances }); return { stance: b.stance, bids: b.bids }; }
     case 'ghost': { if (G.rng() < .35) return null; const e = [...p.energy].sort((a, b) => b.v - a.v)[0], a = G.players[r.a], d = G.players[r.d]; const grudge = p.lastBy === r.a ? 'd' : p.lastBy === r.d ? 'a' : a.hp > d.hp ? 'd' : 'a'; return { side: grudge, id: e.id }; }
-    case 'redline': { const n = p.hand.filter(h => h.key === 'redline').length * 2; return r.attacker ? r.mine + n >= r.theirs : r.mine + n > r.theirs; }
+    case 'power': { const ok = n => r.attacker ? r.mine + n >= r.theirs : r.mine + n > r.theirs, by = [...r.cards].sort((a, b) => CARDS[a].cost - CARDS[b].cost); return by.find(k => ok(CARDS[k].plus)) || (ok(p.hand.reduce((t, h) => t + (h.key === 'redline' ? 2 : 0), 0)) && by.includes('redline') ? 'redline' : null); }
     case 'invade': { const mine = r.a === p.i || r.d === p.i; if (p.hp <= 10 && mine) return false; if (mine) return r.winner !== p.i && r.dmg >= 20; return [r.a, r.d].some(i => G.players[i].hp <= 10) || G.rng() < .3; }
     case 'secondwind': return r.bids.reduce((a, b) => a + b, 0) >= 2;
-    case 'mitigate': if (r.dmg >= p.hp || r.dmg >= 15) return r.locust && (!r.sidestep || r.dmg <= 30) ? 'locust' : r.sidestep && (r.dmg >= 20 || r.dmg >= p.hp) ? 'sidestep' : 'none'; return 'none';
+    case 'mitigate': if (r.absolute && (r.dmg >= p.hp || r.dmg >= 35)) return 'absolute'; if (r.dmg >= p.hp || r.dmg >= 15) return r.locust && (!r.sidestep || r.dmg <= 30) ? 'locust' : r.sidestep && (r.dmg >= 20 || r.dmg >= p.hp) ? 'sidestep' : 'none'; return 'none';
     case 'ultreact': return r.t === p.i || r.t === null || G.rng() < .4;
     case 'copy': return r.key !== 'lawyer' && !(G.abil(p) !== 'copy' && G.rng() < .6);
-    case 'magnetize': { const v = c => ({ hammer: 20, stick: 13, blade: 12, whip: 12, sword: 10, revolver: 10, daggers: 7, parry: 7 })[c.key]; const take = top(G.players[r.from].weapons, v).x; if (!r.mine.length) return { take: take.id }; const drop = top(p.weapons, c => -v(c)).x; return v(take) > v(drop) ? { take: take.id, drop: drop.id } : null; }
+    case 'magnetize': { const v = c => wv(c.key); const take = top(G.players[r.from].weapons, v).x; if (!r.mine.length) return { take: take.id }; const drop = top(p.weapons, c => -v(c)).x; return v(take) > v(drop) ? { take: take.id, drop: drop.id } : null; }
     case 'discard': return [...p.hand].sort((a, b) => keep(G, p, a) - keep(G, p, b)).slice(0, r.n).map(h => h.id);
     case 'deal': { const q = G.players[r.from]; if (r.kind === 'truce') return foes.length > 1 && (G.attackOf(q, p) >= G.attackOf(p, q) || p.hp < 50); if (r.kind === 'noult') return p.ultUsed || (p.level < 3 && G.rng() < .7); return s.contest < 4 && G.rng() < .5; }
     case 'foul': return false;
   }
   throw Error('CPU has no answer for ' + r.type);
 }
-const keep = (G, p, h) => CARDS[h.key].type === 'Reaction' ? 7 : CARDS[h.key].type === 'Contract' && p.contract ? -20 : cardScore(G, p, h, 2);
+const keep = (G, p, h) => CARDS[h.key].type === 'Reaction' ? 7 : CARDS[h.key].type === 'Contract' && p.contract ? -20 : cardScore(G, p, h, 2) + techScore(G, p, h);
 function main(G, p, s, foes) {
   // Ultimate first if it is worth it.
   if (!G.ultBlocked(p) && !G.dealOf(p, 'noult')) {
@@ -1045,12 +1217,12 @@ function main(G, p, s, foes) {
     if (p.cls === 'Brawler' && free.length) { const k = free.find(q => G.preview(q, 60) >= q.hp); if (foes.length < 3 || k || free.length < foes.length) return { a: 'ult', t: (k || top(free, q => G.preview(q, 60) + G.attackOf(q, p) * .3).x).i }; return { a: 'ult' }; }
     if (p.cls === 'Weapon Master' && free.length) { const n = G.blades(p) * 20, k = free.find(q => G.preview(q, n) >= q.hp); if (k || n >= 60) return { a: 'ult', t: (k || top(free, q => G.preview(q, n)).x).i }; }
   }
-  const atk = G.attackOf(p, null) + (G.wields(p, 'revolver') ? 10 : 0), opts = [];
+  const atk = G.attackOf(p, null) + (G.wields(p, 'revolver') ? 8 : 0), opts = [];
   const blockedAtk = p.barrier && p.barrier.key === 'fortress';
   if (!blockedAtk) { const t = top(G.targets(p, { ignoreGuard: G.abil(p) === 'lockon' }), t => rateTarget(G, p, t, atk + (p.ability && p.ability.wind ? [0, 10, 25, 50][p.ability.wind] : 0))); if (t && t.v > -100) opts.push([{ a: 'attack', t: t.x }, t.v * s.atk + 4]); }
   const threat = Math.max(0, ...foes.map(q => G.preview(p, G.attackOf(q, p))));
   opts.push([{ a: 'charge' }, 13 - p.energy.length * 3.2 - (p.board.length > 3 ? 3 : 0)]);
-  if (G.round < 6) opts.push([{ a: 'defend' }, threat * .5 * s.def + (p.poisoned ? 6 : 0) + (p.hp < 40 ? 6 : 0) - 3]);
+  if (G.round < 6 && !G.con(p, 'pact')) opts.push([{ a: 'defend' }, threat * .5 * s.def + (p.poisoned ? 6 : 0) + (p.hp < 40 ? 6 : 0) - 3]);
   if (G.abil(p) === 'heavyregen' && !p.immortal) opts.push([{ a: 'regen' }, Math.min(25, p.maxHp - p.hp) * .9 * s.def]);
   return top(opts, o => o[1] + G.rng() * 3).x[0];
 }
@@ -1088,6 +1260,14 @@ window.Art = (() => {
     drake: '<path d="M6 30q4-18 18-18l4-8 4 9q12 5 10 20-8-6-14-2-2 10-14 12 4-8 0-12-4 2-8-1z" fill="#ff7a3c"/><path d="M28 4l4 9q12 5 10 20-6-10-14-14z" fill="#d8362c"/><circle cx="28" cy="19" r="2" fill="#2a0f1c"/>',
     wheel: '<circle cx="24" cy="24" r="17" fill="none" stroke="#c98521" stroke-width="7"/><path d="M24 7v34M7 24h34M12 12l24 24M36 12L12 36" stroke="#c98521" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#ffe7c2"/>',
     jugg: '<path d="M10 42V20q0-14 14-14t14 14v22H28V32h-8v10z" fill="#5d6675"/><path d="M24 6q14 0 14 14v22H28V32h-4z" fill="#3f4653"/><path d="M15 19h18" stroke="#ff7a3c" stroke-width="5"/>',
+    dragon: '<path d="M4 34q2-18 16-20l2-10 7 8 9-6-1 9q8 5 7 14l-9-3q-1 14-16 16 5-6 2-12-8 0-17 4z" fill="#8f1d2c"/><path d="M24 15L6 6l4 16z" fill="#d8362c"/><path d="M29 12l9-6-1 9q8 5 7 14l-9-3q-1-9-6-14z" fill="#5f0f1d"/><circle cx="33" cy="19" r="2" fill="#ffd15c"/>',
+    phoenix: '<path d="M24 8q5 0 5 6 9-8 16-6-2 14-14 17l4 17-11-9-11 9 4-17Q5 22 3 8q7-2 16 6 0-6 5-6z" fill="#ff9d2e"/><path d="M24 8q5 0 5 6 9-8 16-6-2 14-14 17l4 17-11-9z" fill="#e2572b"/><circle cx="22" cy="14" r="1.800" fill="#2a0f1c"/>',
+    tower: '<path d="M10 8h6v5h5V8h6v5h5V8h6v12H10z" fill="#a98357"/><path d="M12 20h24v18H12z" fill="#7d5a34"/><path d="M24 20h12v18H24z" fill="#5f4224"/><path d="M20 26h8v12h-8z" fill="#2a0f1c"/><circle cx="14" cy="41" r="4" fill="#3f4653"/><circle cx="34" cy="41" r="4" fill="#3f4653"/>',
+    wisp: '<path d="M24 4q14 14 14 25a14 14 0 0 1-28 0q0-11 14-25z" fill="#7fe0bd"/><path d="M24 4q14 14 14 25a14 14 0 0 1-14 14z" fill="#3fb48d"/><circle cx="24" cy="30" r="7" fill="#fff3c9"/>',
+    reaper: '<path d="M20 6q14 0 14 16l4 21H8l4-21Q10 6 20 6z" fill="#2f4a52"/><path d="M22 6q12 1 12 16l4 21H24z" fill="#1c2f36"/><ellipse cx="22" cy="19" rx="7" ry="8" fill="#dff5ec"/><circle cx="19" cy="18" r="2" fill="#0d2a2a"/><circle cx="25" cy="18" r="2" fill="#0d2a2a"/><path d="M41 43V8Q32 2 24 7" stroke="#c4d0dc" stroke-width="3" fill="none"/>',
+    matriarch: '<path d="M8 12l7 5h18l7-5-2 15q-4 14-14 14T10 27z" fill="#8a5a34"/><path d="M24 17h9l7-5-2 15q-4 14-14 14z" fill="#64401f"/><path d="M14 11l5-7 5 5 5-5 5 7z" fill="#ffd15c"/><circle cx="18" cy="25" r="2.500" fill="#fff3c9"/><circle cx="30" cy="25" r="2.500" fill="#fff3c9"/><path d="M20 33h8l-4 4z" fill="#2a0f1c"/>',
+    impqueen: '<path d="M8 12l9 8h14l9-8-3 18q-3 13-13 13T11 30z" fill="#b3261e"/><path d="M24 20h7l9-8-3 18q-3 13-13 13z" fill="#861812"/><path d="M15 15l3-9 6 5 6-5 3 9z" fill="#ffd15c"/><circle cx="19" cy="28" r="2.500" fill="#ffe7c2"/><circle cx="29" cy="28" r="2.500" fill="#ffe7c2"/>',
+    hydra: '<path d="M10 44q-2-12 6-16-9-4-8-13 0-7 7-7 5 0 5 5l-5 1q0 7 6 9 0-11 0-14 0-6 6-6 6 0 7 6l-6 1 0 12q6-4 5-9l-4-2q2-5 7-3 6 3 3 11-2 6-7 9 7 5 5 16z" fill="#3b8f6a"/><path d="M27 23q6-4 5-9l-4-2q2-5 7-3 6 3 3 11-2 6-7 9 7 5 5 16H24V26z" fill="#256349"/><circle cx="14" cy="12" r="1.500" fill="#fff"/><circle cx="29" cy="7" r="1.500" fill="#fff"/><circle cx="36" cy="13" r="1.500" fill="#fff"/>',
     stampede: '<path d="M5 26q2-9 11-9t12 5l5-6 3 5q8 3 7 10l-6 3-3 8h-4v-8H17v8h-4l-2-9q-6-1-6-7z" fill="#9a5b00"/><path d="M33 16l3 5q8 3 7 10l-6 3q-4-8-9-12z" fill="#c98521"/><circle cx="37" cy="26" r="1.800" fill="#fff"/>',
   };
   return { fighter: k => `<svg viewBox="0 0 120 140" aria-hidden="true">${F[k]}</svg>`, summon: k => `<svg viewBox="0 0 48 48" aria-hidden="true">${S[k]}</svg>` };
@@ -1098,7 +1278,7 @@ window.Art = (() => {
 window.Help = {
   card: {
     blade: 'Strong against anyone hiding behind a Barrier.', stick: 'Best early, or if you keep your board small.', daggers: 'Cheap. Made for the Weapon Master, who can hold two Weapons.', hammer: 'The biggest flat boost, but opponents know you cannot Counter.',
-    whip: 'Rewards winning Clashes: the loser has less left to bid next time.', revolver: 'Costs 1 and averages +10, but you only find out after attacking.', parry: 'Good if you like to Guard.',
+    whip: 'Rewards winning Clashes: the loser has less left to bid next time.', revolver: 'A cheap gamble: up to +20, but 1 time in 6 it hurts you instead.', parry: 'Good if you like to Guard.',
     iron: 'Takes 10 off every hit. Simple and always useful.', buckler: 'Cheap protection that pays you back for winning with Guard.', bubble: 'Save it for a big hit. A small one pops it too.', mirror: 'Makes small, frequent attacks a bad idea.', fortress: 'For surviving, not winning. Tear it down when you want to attack.',
     lockon: 'Steady damage, and Guardians stop protecting their owner from you.', warp: 'Keep 1 energy on your board or it does nothing. Best with 3 or 4 players.', locust: 'Up to 45 damage prevented in total.', windup: 'Slow, then huge. Three turns of winding adds +50 to one attack.', lifesteal: 'The higher your Attack, the more you heal.',
     copy: 'Wait until someone has an Ability worth copying, then hit them.', countdown: 'Starts at +0 and grows to +30. Play it early.', lawyer: 'Watch how much the CPUs draw and set each turn. The game asks you after each one.', heavyregen: 'Costs you an attack each time you heal.', magnetize: 'Win a Clash and walk away with their Weapon.', immortal: 'Hold it until you are low, then find a knock out.',
@@ -1106,6 +1286,13 @@ window.Help = {
     stampede: 'It gets weaker as it takes damage.', hound: 'Cheap, and it can attack right away.', bearer: 'A wall. Others must deal with it before they can attack you.', bat: 'A small heal every turn it lives.', drake: 'A solid attacker for its cost.', wheel: 'Grows every turn. After 6 spins it attacks its owner, so replace it in time.', jugg: 'Hits hard and protects its owner, but only for three turns.',
     tank: 'Best if you have no Ability or Attributes to lose.', overtime: 'Play it early: weak for three turns, strong for the rest.', talent: 'Use it on an expensive Ability.', mutual: 'A truce buys you time against the scariest opponent.', blood: 'More energy, paid for in HP every turn.', glass: 'A big boost if you plan to finish fast.',
     quick: 'Lets you answer an attack with a Barrier or Ability you have not played yet.', ultreact: 'Keep some energy in hand to bid with, or you cannot use it.', invade: 'Rescues a Clash you are losing, or spoils someone else\'s. Keep 1 on your board.', secondwind: 'Bid big without fear. Keep 1 on your board.', redline: 'Turns a narrow loss into a win. Keep 1 on your board.', sidestep: 'Save it for a heavy hit. Keep 1 on your board.',
+    cleaver: 'Plain and heavy. Worth two or three turns of saving.', spear: 'Best with 3 or 4 players, where every hit spreads.', bastion: 'Takes 15 off every hit. Also keeps your summons alive.', aegis: 'The best wall you can still attack from, if you live long enough to afford it.', overdrive: 'The biggest flat Attack of any shared Ability.', after: 'The extra 20 lands even if you lose the Clash.', phantom: 'Strongest one on one, where you take fewer hits between turns.', titan: 'Never wasted, even at full HP, because your maximum goes up too.', trance: 'Hits harder and wins close Clashes.',
+    dragon: 'The most expensive card. It wins games if nobody deals with it.', phoenix: 'Opponents have to beat it twice.', tower: 'Buys you two or three turns of safety.', pact: 'A better Glass Cannon if you never planned to Defend.', allin: 'Keep 3 on your board and bluff with a small bid.', absolute: 'Keep 3 on your board for the hit that would finish you.',
+    brass: 'Overpower is your stance. This makes it better.', haymaker: 'Commit to Overpower, then add this if you are behind.', adren: 'Turns every Clash you win into a small heal.', jaw: 'Lets you contest more often without fearing the loss.', rage: 'Counts Clashes you won before playing it too.', belt: 'Play it early and keep picking fights.', champ: 'Your finisher. Save for it once you are winning Clashes.', wraps: 'Defence that does not slow you down.',
+    wisp: 'Protects you, then heals you when it dies.', scythe: 'Steady damage that keeps you going.', ember: 'You want to be hurt. This is why.', shroud: 'Turns into a real wall when you are low.', vow: 'Makes attacking you expensive.', flame: 'Outlast everyone. Combine it with a Barrier.', veng: 'At 30 HP you hit for 30 more.', reaper: 'Hurts them and heals you every turn.',
+    whistle: 'Better with every summon you have.', matriarch: 'Protect her, and the whole pack hits harder.', impqueen: 'Two bodies for one card.', feast: 'With 3 summons that is up to 15 HP a turn.', hide: 'Up to Barrier 15 with a full pack.', lash: 'Up to +15, so you can attack beside your pack.', hydra: 'Has to be killed in one turn.', bond: 'Losing cheap summons starts to feel good.',
+    focus: 'Worth +10 with all three Attribute slots full.', conduit: 'Pays for itself if you play it early.', lance: 'Fill your board and do not spend it: up to +25.', prism: 'Keep 3 energy on your board and it stays strong.', siphon: 'Leaves them short for the next Clash.', notes: 'Replaces itself and moves you toward Domain.', nova: 'One attack, everybody hurts.', core: 'Play it before your big Abilities.',
+    moon: 'A second Weapon doubles it.', breaker: 'Win one Clash and disarm them.', axe: 'Keep it for the finish.', forge: 'Up to +15 with Living Arsenal.', sheath: 'Play it before your Weapons.', dance: 'Fight with two Weapons and win the close ones.', crossed: 'Your Weapons defend you too.', arsenal: 'Opens a third Weapon slot. Thousand Blades loves it.',
     sword: 'The Weapon Master starts with this.', imp: 'The Summoner starts with this.',
   },
   type: { Weapon: 'Adds Attack. You hold 1 (Weapon Master 2).', Barrier: 'Reduces every hit you take. You hold 1.', Ability: 'A lasting power. You hold 1.', Attribute: 'A lasting trait. You hold up to 3.', Summon: 'Fights beside you and attacks on its own. You hold 1 (Summoner 3).', Contract: 'Permanent. One per game.', Reaction: 'Stays in your hand. The game offers it when its moment comes.' },
@@ -1118,6 +1305,8 @@ window.Help = {
     Deal: ['Mutually Assured', 'These two players have a deal. Whoever breaks it drops to 0 HP.'], Ultimate: ['Ultimate ready', 'Reached Level 3 and has not used their Ultimate yet. Click the fighter to read it.'],
   },
   hint: {
+    draw: 'Your class deck builds on what your class already does. The shared deck is where Barriers for everyone, Reactions and most big cards are.',
+    power: 'Only spend it if it puts you ahead, or if you can follow it with another.',
     set: 'The energy phase. Put energy on the board if you want to play a card soon. Try to match its cost, since extra is wasted. Keep some in hand, because with none you cannot contest attacks.',
     summon: 'Summon attacks cannot be contested, so they always connect. Good for finishing off weak targets.',
     react: 'Contest when you have more energy in hand than they do, or when the hit is big. Taking a small hit to save energy is fine.',
@@ -1132,7 +1321,7 @@ window.Help = {
    public server only introduces them. The room's creator keeps the official list of moves. Every screen runs
    the same game from the same seed and that list, so only choices travel. Game rules live in engine.js. */
 window.Net = (() => {
-  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 1, LOST = 20000;
+  const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'showdown-beta1-', V = 2, LOST = 20000;
   const { CLASSES } = Showdown, ALL = Object.keys(CLASSES), STY = Object.keys(ShowdownCPU.STYLES);
   const get = k => { try { return JSON.parse(localStorage.getItem('showdown.' + k)); } catch { return null; } };
   const put = (k, v) => { try { v ? localStorage.setItem('showdown.' + k, JSON.stringify(v)) : localStorage.removeItem('showdown.' + k); } catch {} };
@@ -1158,7 +1347,7 @@ window.Net = (() => {
   const shout = m => conns.forEach(c => send(c, m));
   function tell() { saveRoom(); room.members.forEach((m, i) => i && send(conns.get(m.token), { t: 'room', phase: room.phase, seats: seats(), cpus: room.cpus, you: i })); ui.change?.(); }
   async function create(name, cls) { room = { role: 'host', code: rand(5), phase: 'lobby', cpus: 0, game: null, seat: 0, members: [], status: '' }; room.members.push({ token: 'host', name: freeName(name), cls, online: true }); await open(); }
-  async function reopen() { const s = get('room'); if (!s) return; room = { role: 'host', seat: 0, status: '', ...s }; room.members.forEach((m, i) => { m.online = !i; }); await open(true); if (room?.phase === 'game') ui.play(room.game, 0); }
+  async function reopen() { const s = get('room'); if (!s || (s.game && s.game.v !== V)) return; room = { role: 'host', seat: 0, status: '', ...s }; room.members.forEach((m, i) => { m.online = !i; }); await open(true); if (room?.phase === 'game') ui.play(room.game, 0); }
   async function open(again) {
     const me = room; stop(); const g = gen; status('Opening the room');
     try { await lib(); } catch { if (g === gen) status('Could not reach the connection service. Check your internet and try again.'); return; }
@@ -1269,7 +1458,7 @@ window.Net = (() => {
   }
   return {
     get room() { return room; }, get isHost() { return isHost(); }, set ui(u) { ui = u; }, seats: () => !room ? [] : isHost() ? seats() : room.seats,
-    create, reopen, join, leave, begin, backToLobby, wait, submit, code, saved: () => get('room'), last: () => get('last'),
+    create, reopen, join, leave, begin, backToLobby, wait, submit, code, saved: () => { const r = get('room'); return r && r.game && r.game.v !== V ? null : r; }, last: () => get('last'),
     pickCls(c) { if (isHost()) { if (freeCls(c) === c) room.members[0].cls = c; tell(); } else { room.cls = c; send(host, { t: 'cls', cls: c }); } },
     setCpus(n) { room.cpus = Math.max(0, Math.min(4 - room.members.length, n)); tell(); },
     takeOver(i) { room.members[i].bot = true; tell(); },
@@ -1278,9 +1467,9 @@ window.Net = (() => {
 </script>
 <script>
 {
-const { CARDS, CLASSES, STANCES, DEALS, create, sum } = Showdown, { STYLES } = ShowdownCPU;
-const VERSION = 1, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
-const PACE = { 'Turn by turn': 1.4, Relaxed: 1.8, Normal: 1, Fast: .4 }, WAIT = { attack: 900, clash: 900, reveal: 1900, result: 1500, damage: 800, big: 1300, ult: 1300, ko: 1500, level: 1000, dice: 1000, play: 850, turn: 550, block: 900, heal: 600, win: 600 };
+const { CARDS, TECHS, CLASSES, STANCES, DEALS, create, sum } = Showdown, { STYLES } = ShowdownCPU;
+const VERSION = 2, COLORS = { Weapon: '#b3261e', Barrier: '#1f5fa8', Ability: '#6b3fa0', Attribute: '#1b7f5c', Summon: '#9a5b00', Contract: '#222', Reaction: '#b0246a' };
+const PACE = { 'Turn by turn': 1.4, Relaxed: 1.8, Normal: 1, Fast: .4 }, WAIT = { attack: 900, clash: 900, reveal: 1900, result: 1500, damage: 800, big: 1300, ult: 1300, ko: 1500, level: 1000, dice: 1000, play: 850, turn: 550, block: 900, tech: 2000, heal: 600, win: 600 };
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('showdown.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('showdown.' + k, JSON.stringify(v)); } catch {} } };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -1301,7 +1490,8 @@ let tipKey = null, mouse = [0, 0];
 const tip = k => `data-tip="${k}"`;
 function tipHtml(k) {
   const [t, v] = k.split(':');
-  if (t === 'card') { const d = CARDS[v]; return `<b>${d.name}</b> <i style="background:${COLORS[d.type]}">${d.type}${d.token ? '' : ', costs ' + d.cost}</i><p>${d.text}</p><p class="use">${Help.card[v]}</p>`; }
+  if (t === 'card') { const d = CARDS[v]; return flag(d) + `<b>${d.name}</b> <i style="background:${COLORS[d.type]}">${d.type}${d.token ? '' : ', costs ' + d.cost}${d.cls ? ', ' + d.cls : ''}</i><p>${d.text}</p><p class="use">${Help.card[v]}</p>${techHtml(v)}`; }
+  if (t === 'tech') { const x = TECHS.find(y => y.name === v); return `<b>Technique, ${x.name}</b><p>${CARDS[x.a].name} and ${CARDS[x.b].name}. ${x.text}</p>`; }
   if (t === 'label') { const [n, x] = Help.label[v]; return `<b>${n}</b><p>${x}</p>`; }
   const p = G?.players[v]; if (!p) return '';
   const c = CLASSES[p.cls], at = n => p.level >= n ? '<u>Has it</u>' : 'Not yet';
@@ -1323,19 +1513,23 @@ addEventListener('scroll', closeTip, true); document.addEventListener('pointerdo
 // The board is rebuilt on every event, so keep an open tip only if the same thing is still under the mouse.
 function keepTip() { if (!tipKey) return; const el = document.elementFromPoint(...mouse)?.closest('[data-tip]'); if (el && el.dataset.tip === tipKey) openTip(el); else closeTip(); }
 
+// Techniques a card belongs to, and whether its partner is in your play area or hand right now.
+const mates = key => TECHS.filter(t => t.a === key || t.b === key).map(t => { const m = t.a === key ? t.b : t.a, p = G && me(); return { ...t, mate: m, near: !!p && !p.out && (G.holds(p, m) ? 'in play' : p.hand.some(h => h.key === m) ? 'in hand' : ''), done: !!p && G.holds(p, key) && G.holds(p, m) }; });
+const techHtml = key => mates(key).map(t => `<p class="tech"><b>Technique, ${t.name}</b> (with ${CARDS[t.mate].name}${t.near ? ', ' + t.near : ''}). ${t.text}</p>`).join('');
+const flag = d => d.test ? `<strong class="test">${d.test}</strong>` : '';
 const btn = (label, f, o = {}) => `<button class="btn ${o.go ? 'go' : ''} ${o.on ? 'on' : ''}" ${on(f)} ${o.off ? 'disabled' : ''}>${label}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`;
 const reply = v => { const f = answer; if (!f) return; req = null; answer = null; sel = {}; f(v); };
 const set = o => { sel = { ...sel, ...o }; draw(); };
 
 const me = () => G.players[my], others = () => [...G.players.slice(my + 1), ...G.players.slice(0, my)], find = id => { for (const p of G.players) for (const c of [...p.hand, ...G.inPlay(p)]) if (c.id === id) return c; };
 const coin = (e, x = '') => `<span class="coin ${x}">${e.v ?? '?'}</span>`;
-const cardEl = (key, o = {}) => { const d = CARDS[key]; return `<${o.f ? 'button' : 'div'} class="card ${o.no ? 'no' : ''} ${o.on ? 'on' : ''}" style="--c:${COLORS[d.type]}" ${o.f ? tip('card:' + key) + on(o.f) : ''}><header>${d.name}<i>${o.cost ?? d.cost}</i></header><em>${d.type}</em><p>${d.text}</p></${o.f ? 'button' : 'div'}>`; };
+const cardEl = (key, o = {}) => { const d = CARDS[key], near = o.f ? mates(key).filter(t => t.near) : []; return `<${o.f ? 'button' : 'div'} class="card ${o.no ? 'no' : ''} ${o.on ? 'on' : ''}" style="--c:${COLORS[d.type]}" ${o.f ? tip('card:' + key) + on(o.f) : ''}>${flag(d)}${near.filter((t, i) => t.near === 'in play' || (!i && !near.some(x => x.near === 'in play'))).map(t => `<span class="combo ${t.near === 'in play' ? 'go' : ''}">${t.near === 'in play' ? 'Awakens ' + t.name : 'Pairs with ' + CARDS[t.mate].name}</span>`).join('')}<header>${d.name}<i>${o.cost ?? d.cost}</i></header><em>${d.type}${d.cls ? ', ' + d.cls : ''}</em><p>${d.text}</p></${o.f ? 'button' : 'div'}>`; };
 const show = html => { closeTip(); dlg.innerHTML = html + `<div class="row" style="margin-top:18px">${btn('Close', () => dlg.close(), { go: 1 })}</div>`; if (!dlg.open) dlg.showModal(); };
 const chipText = (p, c) => CARDS[c.copyOf || c.key].name + (c.copyOf ? ' (Copy)' : '') + (c.locusts !== undefined ? ' ' + c.locusts : '') + (c.wind ? ' +' + c.wind : '') + (c.met ? ' ' + Object.keys(c.met).length + '/3' : '') + (c.key === 'overtime' ? (c.t > 3 ? ' +20' : c.t ? ' -10' : '') : '');
-const peek = key => show(cardEl(key) + `<p>${Help.card[key]}</p><p style="color:var(--soft);margin-top:8px">${CARDS[key].type}: ${Help.type[CARDS[key].type]}</p>`);
+const peek = key => show(cardEl(key) + `<p>${Help.card[key]}</p>${techHtml(key)}<p style="color:var(--soft);margin-top:8px">${CARDS[key].type}: ${Help.type[CARDS[key].type]}</p>`);
 const explain = k => show(`<h2>${Help.label[k][0]}</h2><p>${Help.label[k][1]}</p>`);
 
-function attackInfo(p) { show(`<h2>${p.me ? 'Your' : p.name + "'s"} Attack: ${G.attackOf(p, null)}</h2><table>${G.attackParts(p, null).map(([n, v]) => `<tr><td>${n}</td><td>${v > 0 ? '+' : ''}${v}</td></tr>`).join('')}</table>${G.wields(p, 'revolver') ? "<p>Gambler's Revolver adds its d6 roll on each attack.</p>" : ''}`); }
+function attackInfo(p) { show(`<h2>${p.me ? 'Your' : p.name + "'s"} Attack: ${G.attackOf(p, null)}</h2><table>${G.attackParts(p, null).map(([n, v]) => `<tr><td>${n}</td><td>${v > 0 ? '+' : ''}${v}</td></tr>`).join('')}</table>${G.wields(p, 'revolver') ? "<p>Gambler's Revolver adds its d6 roll on each attack. On a 1 it backfires and you take 10.</p>" : ''}`); }
 function classInfo(p) { const c = CLASSES[p.cls]; show(`<h2>${p.cls}, Level ${p.level}</h2><h3>Level 1: ${c.l1[0]}</h3><p>${c.l1[1]}</p><h3>Level 2 (${c.l2[0]}): ${c.l2[1]}</h3><p>${c.l2[2]}</p><h3>Level 3 (${c.l3[0]}): ${c.l3[1]}, ${c.cost} energy</h3><p>${c.l3[2]}</p>${!p.style ? '' : `<h3>${p.name} the ${STYLES[p.style].title}</h3><p>${STYLES[p.style].text}</p>`}`); }
 
 function fighter(p, aims) {
@@ -1348,7 +1542,7 @@ function fighter(p, aims) {
     <div class="plate"><div class="who"><span>${mine ? 'You' : p.name}</span><button class="lv" ${tip('class:' + p.i)} ${on(() => classInfo(p))}>${p.cls} L${p.level}</button></div>
       <div class="hp"><i style="width:${100 * p.hp / p.maxHp}%"></i><b>${p.hp} / ${p.maxHp}</b></div>
       <div class="nums"><button ${tip('label:Attack')} ${on(() => attackInfo(p))}>Attack <b>${G.attackOf(p, null)}${G.wields(p, 'revolver') ? '+d6' : ''}</b></button><button ${tip('label:Barrier')} ${on(() => explain('Barrier'))}>Barrier <b>${G.barrierOf(p)}</b></button>${mine ? '' : `<button ${tip('label:Cards')} ${on(() => explain('Cards'))}>Cards <b>${p.hand.length}</b></button><button ${tip('label:Hand')} ${on(() => explain('Hand'))}>Energy in hand <b>${p.energy.length}</b></button><button ${tip('label:Board')} ${on(() => explain('Board'))}>Board <span class="pips">${p.board.map(e => coin(e)).join('') || '<b>0</b>'}</span></button>`}</div>
-      <div class="chips">${tags.map(([k, t]) => `<button class="tag" ${tip('label:' + k)} ${on(() => explain(k))}>${t || k}</button>`).join('')}${G.inPlay(p).filter(k => CARDS[k.key].type !== 'Summon').map(k => `<button class="chip" style="--c:${COLORS[CARDS[k.key].type]}" ${tip('card:' + (k.copyOf || k.key))} ${on(() => peek(k.copyOf || k.key))}>${chipText(p, k)}</button>`).join('')}</div>
+      <div class="chips">${G.techs(p).map(t => `<button class="tag techtag" ${tip('tech:' + t.name)} ${on(() => show(`<h2>${t.name}</h2><p>${CARDS[t.a].name} and ${CARDS[t.b].name}. ${t.text}</p>`))}>${t.name}</button>`).join('')}${tags.map(([k, t]) => `<button class="tag" ${tip('label:' + k)} ${on(() => explain(k))}>${t || k}</button>`).join('')}${G.inPlay(p).filter(k => CARDS[k.key].type !== 'Summon').map(k => `<button class="chip" style="--c:${COLORS[CARDS[k.key].type]}" ${tip('card:' + (k.copyOf || k.key))} ${on(() => peek(k.copyOf || k.key))}>${chipText(p, k)}</button>`).join('')}</div>
       ${p.summons.length ? `<div class="sums">${p.summons.map(s => { const a = aims.find(t => t.s === s.id); return `<button class="sum ${a ? 'aim' : ''}" ${tip('card:' + s.key)} ${on(() => a ? a.go() : peek(s.key))}>${Art.summon(s.key)}<span><b>${CARDS[s.key].name}</b><br>${G.summonAtk(p, s)} Attack, ${s.hp} HP${s.spins ? ', spin ' + s.spins : ''}${CARDS[s.key].guardian ? '<br>Guardian' : ''}</span></button>`; }).join('')}</div>` : ''}
     </div></div>`;
 }
@@ -1374,7 +1568,7 @@ function stage() {
   if (!c && mine && req && ['set', 'main'].includes(req.type)) { const r = recap(mark(my)); if (r) return `<div class="stage">${r}</div>`; }
   if (review !== null) { const m = mark(); return `<div class="stage"><p class="last">${G.players[review].name}'s turn, move by move</p><ol class="steps">${all.slice(m.at(-2) + 1, m.at(-1)).map(line).join('')}</ol></div>`; }
   const from = mark().at(-1) ?? 0, steps = all.slice(from + 1, -1).slice(c ? -1 : -5), card = now?.card;
-  return `<div class="stage" aria-live="polite">${h}${c || !steps.length ? '' : `<ol class="steps">${steps.map(line).join('')}</ol>`}<p class="last">${now?.text || ''}</p>${card ? `<p class="does"><button class="chip" style="--c:${COLORS[CARDS[card].type]}" ${tip('card:' + card)} ${on(() => peek(card))}>${CARDS[card].name}</button> ${CARDS[card].text}</p>` : ''}${now?.kind === 'ult' ? `<p class="does">${CLASSES[G.players[now.p].cls].l3[2]}</p>` : ''}</div>`;
+  return `<div class="stage" aria-live="polite">${h}${c || !steps.length ? '' : `<ol class="steps">${steps.map(line).join('')}</ol>`}${now?.kind === 'tech' ? `<p class="awaken">${now.tech}</p>` : ''}<p class="last">${now?.text || ''}</p>${card ? `<p class="does"><button class="chip" style="--c:${COLORS[CARDS[card].type]}" ${tip('card:' + card)} ${on(() => peek(card))}>${CARDS[card].name}</button> ${CARDS[card].text}</p>` : ''}${now?.kind === 'ult' ? `<p class="does">${CLASSES[G.players[now.p].cls].l3[2]}</p>` : ''}</div>`;
 }
 const line = e => `<li ${e.card ? tip('card:' + e.card) : ''}>${e.text}</li>`;
 function recap(turns) {
@@ -1382,7 +1576,7 @@ function recap(turns) {
   const ev = G.log.slice(turns.length > 1 ? turns.at(-2) : 0, turns.at(-1)), lost = ev.filter(e => e.kind === 'damage' && e.p === my && !e.s).reduce((t, e) => t + e.amt, 0);
   const rows = others().map(q => {
     const m = ev.filter(e => e.p === q.i), cards = [...new Set(m.filter(e => e.card).map(e => e.card))];
-    const did = m.filter(e => ['attack', 'charge', 'ult', 'ko'].includes(e.kind) || / defends and /.test(e.text)).map(e => e.text);
+    const did = m.filter(e => ['attack', 'charge', 'ult', 'ko', 'tech'].includes(e.kind) || / defends and /.test(e.text)).map(e => e.text);
     if (!cards.length && !did.length) return '';
     return `<li><b>${q.name}</b> ${cards.length ? 'played ' + cards.map(k => `<button class="chip" style="--c:${COLORS[CARDS[k].type]}" ${tip('card:' + k)} ${on(() => peek(k))}>${CARDS[k].name}</button>`).join(' ') + '. ' : ''}${did.join(' ')}</li>`;
   }).join('');
@@ -1404,9 +1598,10 @@ const ask = (t, why, rows) => `<p class="ask">${t}</p>${why ? `<p class="why">${
 let aims = [];
 function targetsDock(title, why, list, atk, go, back, o = {}) {
   aims = list.map(t => ({ ...t, go: () => go(t) }));
-  return ask(title, why, list.map(t => { const q = G.players[t.p]; const d = t.s ? atk(q) : G.preview(q, atk(q), { pierce: o.pierce }); const deal = G.dealWith(me(), q, 'truce'); return btn(tName(t), () => go(t), { go: !deal, sub: deal ? 'Breaks your truce: you drop to 0 HP' : o.hint ? o.hint(t, q) : t.s ? `${d} damage, it has ${q.summons.find(s => s.id === t.s).hp} HP` : `${d} damage if it lands` }); }).join('') + (back ? btn(back[0], back[1]) : ''));
+  return ask(title, why, list.map(t => { const q = G.players[t.p]; const d = t.s ? G.vsSummon(q, atk(q), o.pierce) : G.preview(q, atk(q), { pierce: o.pierce }); const deal = G.dealWith(me(), q, 'truce'); return btn(tName(t), () => go(t), { go: !deal, sub: deal ? 'Breaks your truce: you drop to 0 HP' : o.hint ? o.hint(t, q) : t.s ? `${d} damage, it has ${q.summons.find(s => s.id === t.s).hp} HP` : `${d} damage if it lands` }); }).join('') + (back ? btn(back[0], back[1]) : ''));
 }
 const DOCK = {
+  draw: r => ask('Draw your card from which deck?', `The ${me().cls} deck has cards only you can draw (${r.left} left). The shared deck has everything else, including Reactions.`, btn(me().cls + ' deck', () => reply('class'), { go: 1, sub: 'Fits your class' }) + btn('Shared deck', () => reply('main'), { go: 1, sub: 'Anything can turn up' })),
   set: r => ask(r.why === 'charge' ? 'Set 1 of your energy on the board?' : r.left > 1 ? 'Set energy on your board (up to ' + r.left + ')' : 'Set 1 energy on your board', 'Board energy pays for cards, and is gone once spent. You get no change: use a 2 on a card that costs 1 and you lose the whole 2. Energy left in your hand is what you can bid in a Clash.', me().energy.map(e => `<button class="coin big" ${on(() => reply(e.id))} aria-label="Set ${e.v} energy">${e.v}</button>`).join('') + btn('Keep it in hand', () => reply(null))),
   main: () => {
     const p = me();
@@ -1419,7 +1614,7 @@ const DOCK = {
     const fort = p.barrier?.key === 'fortress', r1 = G.round === 1, uw = G.ultBlocked(p), c = CLASSES[p.cls];
     return ask('Play cards from your hand, then choose one combat action', r1 ? 'Round 1: nobody attacks, so Charge is the only action.' : 'Your combat action ends the build phase. Your summons attack after it.',
       btn('Attack', () => set({ mode: 'attack' }), { go: 1, off: r1 || fort, sub: r1 ? 'Not in round 1' : fort ? 'Fortress blocks it' : 'With ' + G.attackOf(p, null) }) +
-      btn('Defend', () => reply({ a: 'defend' }), { go: 1, off: r1 || G.round >= 6, sub: G.round >= 6 ? 'Not from round 6' : 'Halve hits, draw 1 card' }) + btn('Charge', () => reply({ a: 'charge' }), { go: 1, sub: 'Draw 2 energy, set 1' }) +
+      btn('Defend', () => reply({ a: 'defend' }), { go: 1, off: r1 || G.round >= 6 || G.con(p, 'pact'), sub: G.con(p, 'pact') ? "Dragon's Pact blocks it" : G.round >= 6 ? 'Not from round 6' : 'Halve hits, draw 1 card' }) + btn('Charge', () => reply({ a: 'charge' }), { go: 1, sub: 'Draw 2 energy, set 1' }) +
       (G.abil(p) === 'heavyregen' ? btn('Heavy Regenerate', () => reply({ a: 'regen' }), { go: 1, off: r1, sub: 'Heal 25' }) : '') + btn(c.l3[1], () => set({ mode: 'ult' }), { off: !!uw, sub: uw || 'Ultimate. ' + uses(c.cost) }) +
       (G.abil(p) === 'windup' ? btn('Add wind', () => reply({ a: 'wind' }), { off: p.windTurn || (p.ability.wind || 0) >= 3 || !G.canPay(p, 1), sub: uses(1) }) : '') + (fort ? btn('Tear down Fortress', () => reply({ a: 'drop' })) : ''));
   },
@@ -1433,23 +1628,23 @@ const DOCK = {
       (r.canContest ? btn('Contest', () => reply({ a: 'contest' }), { go: 1, sub: 'Start a Clash' }) : '') + btn('Take the hit', () => reply({ a: 'take' }), { sub: '-' + r.dmg + ' HP' }) + (r.quick.length ? btn('Quick Reaction', () => set({ mode: 'quick' }), { sub: 'Play an Ability or Barrier now' }) : '') + (r.warpTo ? btn('Space Warp', () => r.warpTo.length ? set({ mode: 'warp' }) : reply({ a: 'warp' }), { sub: r.warpTo.length ? 'Move the attack. ' + uses(1) : 'Halve it. ' + uses(1) }) : ''));
   },
   clash: r => {
-    const opp = G.players[r.opp], bids = sel.bids || [], s = sel.stance, t = sum(me().energy.filter(e => bids.includes(e.id))), g = G.wields(me(), 'parry') ? 1 : 0;
-    const pw = s === 'Overpower' ? t + 2 : s === 'Guard' ? t + g : `${t + 4} against Overpower, ${t - 2} otherwise`;
+    const opp = G.players[r.opp], bids = sel.bids || [], s = sel.stance, t = sum(me().energy.filter(e => bids.includes(e.id))), g = k => G.edge(me(), k);
+    const sg = n => (n < 0 ? '' : '+') + n, pw = s === 'Overpower' ? t + 2 + g(s) : s === 'Guard' ? t + g(s) : `${t + 4 + g(s)} against Overpower, ${t - 2 + g(s)} otherwise`;
     return `<p class="ask">${r.ult ? 'Clash over the Ultimate' : 'Clash with ' + opp.name}: pick a stance and a secret bid</p><p class="why">${opp.name} has ${opp.energy.length} energy in hand. ${r.role === 'attacker' ? 'You win ties.' : `${opp.name} wins ties.`} Energy you bid is used up, win or lose.${r.ult ? ' No damage either way: this decides whether the Ultimate goes off.' : ''}</p>
-      <div class="st3">${Object.keys(STANCES).map(k => btn(k, () => set({ stance: k }), { on: s === k, off: !r.stances.includes(k), sub: r.stances.includes(k) ? (k === 'Overpower' ? '+2 Power' : k === 'Guard' ? '+' + g + ' Power' : '+4 when played against Overpower, -2 otherwise') + (r.ult ? '' : `<br>Lose: take ${G.preview(me(), r.oppAtk, { mult: STANCES[k].mult, pierce: r.role === 'defender' && G.wields(opp, 'blade') })}`) : 'Warhammer blocks it' })).join('')}</div>
+      <div class="st3">${Object.keys(STANCES).map(k => btn(k, () => set({ stance: k }), { on: s === k, off: !r.stances.includes(k), sub: r.stances.includes(k) ? (k === 'Overpower' ? sg(2 + g(k)) + ' Power' : k === 'Guard' ? sg(g(k)) + ' Power' : `${sg(4 + g(k))} when played against Overpower, ${sg(g(k) - 2)} otherwise`) + (r.ult ? '' : `<br>Lose: take ${G.preview(me(), r.oppAtk, { mult: STANCES[k].mult, pierce: r.role === 'defender' && G.wields(opp, 'blade') })}`) : 'Warhammer blocks it' })).join('')}</div>
       <div class="row">${me().energy.map(e => `<button class="coin big ${bids.includes(e.id) ? 'on' : ''}" aria-pressed="${bids.includes(e.id)}" aria-label="Bid ${e.v} energy" ${on(() => set({ bids: bids.includes(e.id) ? bids.filter(x => x !== e.id) : [...bids, e.id] }))}>${e.v}</button>`).join('') || '<span class="why">No energy to bid</span>'}
       ${btn('Lock it in', () => reply({ stance: s, bids }), { go: 1, off: !s || bids.length < r.min, sub: !s ? 'Pick a stance' : bids.length < r.min ? 'Bid at least 1 energy' : 'Power ' + pw })}</div>`;
   },
   ghost: r => { const e = me().energy.find(x => x.id === sel.e); return ask('Your ghost may slip 1 energy into this Clash', `${G.players[r.a].name} attacks ${G.players[r.d].name}. Once per round, face down.`, me().energy.map(x => `<button class="coin big ${e === x ? 'on' : ''}" aria-label="Choose ${x.v} energy" ${on(() => set({ e: x.id }))}>${x.v}</button>`).join('') + ['a', 'd'].map(k => btn('Help ' + G.players[r[k]].name, () => reply({ side: k, id: e.id }), { go: 1, off: !e })).join('') + btn('Stay out of it', () => reply(null))); },
-  redline: r => ask('You are behind. Play Redline?', `You have ${r.mine} Power against ${r.theirs}. Redline adds 2.${r.mine + 2 > r.theirs || (r.attacker && r.mine + 2 === r.theirs) ? ' That would put you ahead.' : ' That alone is not enough.'}`, btn('Redline', () => reply(true), { go: 1, sub: '+2 Power. ' + uses(1) }) + btn('Save it', () => reply(false))),
+  power: r => ask('You are behind. Add Power?', `You have ${r.mine} Power against ${r.theirs}.${r.attacker ? ' You win ties.' : ' They win ties.'}`, r.cards.map(k => { const n = r.mine + CARDS[k].plus; return btn(CARDS[k].name, () => reply(k), { go: 1, sub: `+${CARDS[k].plus} Power, ${n > r.theirs || (r.attacker && n === r.theirs) ? 'puts you ahead' : 'not enough alone'}. ${uses(CARDS[k].cost)}` }); }).join('') + btn('Save it', () => reply(null))),
   invade: r => ask('Invade this Clash?', `${r.winner === my ? 'You are' : G.players[r.winner].name + ' is'} about to win${r.dmg ? ' and deal ' + r.dmg : ''}. If you Invade, nobody wins, and both fighters take 10.`, btn('Invade', () => reply(true), { go: 1, sub: uses(1) }) + btn('Let it play out', () => reply(false))),
   secondwind: r => ask('You lost the Clash. Use Second Wind?', `Take back the energy you bid (${r.bids.join(', ')}).`, btn('Take it back', () => reply(true), { go: 1, sub: uses(1) }) + btn('Save it', () => reply(false))),
-  mitigate: r => ask(`You are about to take ${r.dmg}`, `You have ${me().hp} HP.`, btn('Take it', () => reply('none')) + (r.locust ? btn('Spend a locust', () => reply('locust'), { go: 1, sub: `Take ${Math.max(0, r.dmg - 15)}, ${r.locust} left` }) : '') + (r.sidestep ? btn('Sidestep', () => reply('sidestep'), { go: 1, sub: 'Take ' + Showdown.ceil5(r.dmg / 2) + '. ' + uses(1) }) : '')),
+  mitigate: r => ask(`You are about to take ${r.dmg}`, `You have ${me().hp} HP.`, btn('Take it', () => reply('none')) + (r.locust ? btn('Spend a locust', () => reply('locust'), { go: 1, sub: `Take ${Math.max(0, r.dmg - 15)}, ${r.locust} left` }) : '') + (r.sidestep ? btn('Sidestep', () => reply('sidestep'), { go: 1, sub: 'Take ' + Showdown.ceil5(r.dmg / 2) + '. ' + uses(1) }) : '') + (r.absolute ? btn('Absolute Defense', () => reply('absolute'), { go: 1, sub: 'Take 0. ' + uses(3) }) : '')),
   ultreact: r => ask(`Challenge ${G.players[r.by].name}'s ${CLASSES[G.players[r.by].cls].l3[1]}?`, 'Ultimate Reaction starts a Clash. Win and the Ultimate is cancelled. You must bid at least 1 energy, and they win ties.' + (r.t === my ? ' It is aimed at you.' : ''), btn('Challenge it', () => reply(true), { go: 1 }) + btn('Let it happen', () => reply(false))),
   copy: r => ask(`Turn Copy into ${CARDS[r.key].name}?`, CARDS[r.key].text, btn('Copy it', () => reply(true), { go: 1 }) + btn('No', () => reply(false))),
   discard: r => { const s = sel.ids || []; return ask(`Discard ${r.n} ${r.n === 1 ? 'card' : 'cards'} to get down to 7`, 'Pick from your hand above.', btn('Discard', () => reply(s), { go: 1, off: s.length !== r.n, sub: s.length + ' of ' + r.n + ' picked' })); },
   deal: r => ask(`${G.players[r.from].name} offers you a deal for 3 rounds`, DEALS[r.kind] + '. Whoever breaks it drops to 0 HP.', btn('Sign it', () => reply(true), { go: 1 }) + btn('Refuse', () => reply(false))),
-  foul: r => { const i = G.log.map(e => e.kind === 'turn' && e.p === r.by).lastIndexOf(true), q = G.players[r.by]; return ask(`Rules Lawyer: did ${q.name} break a rule this turn?`, `${G.log.slice(i + 1).filter(e => e.p === r.by && !e.amt).map(e => e.text).join(' ')} Allowed: draw 1 card, draw 1 energy${q.cls === 'Specialist' && q.level >= 2 ? ' (+1 Deep Focus)' : ''}${G.con(q, 'blood') ? ' (+1 Blood Price)' : ''}, set ${q.cls === 'Specialist' ? 2 : 1}.`, btn('Call a foul', () => reply(true), { go: 1, sub: 'Wrong: you discard Rules Lawyer' }) + btn('No foul', () => reply(false))); },
+  foul: r => { const i = G.log.map(e => e.kind === 'turn' && e.p === r.by).lastIndexOf(true), q = G.players[r.by]; return ask(`Rules Lawyer: did ${q.name} break a rule this turn?`, `${G.log.slice(i + 1).filter(e => e.p === r.by && !e.amt).map(e => e.text).join(' ')} Allowed: draw 1 card, draw 1 energy${q.cls === 'Specialist' && q.level >= 2 ? ' (+1 Deep Focus)' : ''}${G.con(q, 'blood') ? ' (+1 Blood Price)' : ''}${G.attr(q, 'conduit') ? ' (+1 Energy Conduit)' : ''}, set ${q.cls === 'Specialist' ? 2 : 1}.`, btn('Call a foul', () => reply(true), { go: 1, sub: 'Wrong: you discard Rules Lawyer' }) + btn('No foul', () => reply(false))); },
 };
 DOCK.magnetize = r => {
   if (!sel.take) return ask(`Take one of ${G.players[r.from].name}'s Weapons?`, '', r.weapons.map(id => btn(CARDS[find(id).key].name, () => r.mine.length > 1 ? set({ take: id }) : reply({ take: id, drop: r.mine[0] }), { go: 1, sub: r.mine.length === 1 ? 'Replaces ' + CARDS[find(r.mine[0]).key].name : '' })).join('') + btn('No', () => reply(null)));
@@ -1484,7 +1679,7 @@ function draw() {
   aims = [];
   document.body.classList.toggle('late', G.round >= 6);
   const dock = req ? DOCK[req.type](req) + hint() : '', main = req?.type === 'main', disc = req?.type === 'discard';
-  app.innerHTML = `<div class="bar"><b>${G.round >= 6 ? 'Showdown' : 'Round ' + G.round}</b><span>${G.round >= 6 ? 'Round ' + G.round + ': +10 Attack, no Defend' : G.round === 1 ? 'Charge only' : 'Showdown in ' + (6 - G.round)}</span><span class="sp"></span>
+  app.innerHTML = `<div class="bar"><b>${G.round >= 6 ? 'Showdown' : 'Round ' + G.round}</b><span>${G.round >= 6 ? 'Round ' + G.round + (G.round >= 12 ? ': sudden death, lose ' + 10 * (G.round - 11) + ' HP each turn' : ': +10 Attack, no Defend') : G.round === 1 ? 'Charge only' : 'Showdown in ' + (6 - G.round)}</span><span class="sp"></span>
       ${btn(cfg.pace, () => { const k = Object.keys(PACE); cfg.pace = k[(k.indexOf(cfg.pace) + 1) % k.length]; store.set('cfg', cfg); draw(); })}<span class="logbtn">${btn('Log', () => { show('<h2>Game log</h2>' + logHtml()); dlg.scrollTop = 1e6; })}</span>${btn('Guide', () => guide('basics'))}${btn('Quit', quit)}</div>
     <div class="table"><div><div class="foes" style="--n:${G.players.length - 1}">${others().map(q => fighter(q, aims)).join('')}</div>${stage()}</div><aside class="logside">${logHtml()}</aside></div>
     <section class="me">${fighter(p, aims)}<div><div class="enrow"><span>On your board <span class="pips">${p.board.map(e => coin(e, spending().includes(e) ? 'gone' : '')).join('') || 'nothing'}</span>${spending().length ? '<b class="goes">Crossed out: used up by this card</b>' : ''}</span><span>Energy in hand <span class="pips">${p.energy.map(e => coin(e)).join('') || 'none'}</span></span></div>
@@ -1589,7 +1784,7 @@ Net.ui = {
 function setup() {
   document.body.classList.remove('late'); const s = store.get('save', null) || save, games = store.get('games', []);
   const opt = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
-  app.innerHTML = `<section class="setup"><h1>Showdown</h1><p class="lead">Beta 1 playtest. Pick a class, build a fighter out of cards, and be the last one above 0 HP.</p>
+  app.innerHTML = `<section class="setup"><h1>Showdown</h1><p class="lead">Beta 1 playtest, now with class decks. Pick a class, build a fighter out of cards, and be the last one above 0 HP.</p>
     ${invite ? `<div class="invite">${friends()}</div>` : ''}<div class="classes">${Object.entries(CLASSES).map(([k, c]) => `<button class="cls ${cfg.cls === k ? 'on' : ''}" aria-pressed="${cfg.cls === k}" style="--c:${c.color}" ${on(() => { cfg.cls = k; cfg.classes = cfg.classes.map(x => x === k ? 'any' : x); setup(); })}><header>${k}<span>${c.hp} HP</span></header>${Art.fighter(k)}<p><b>${c.l1[0]}.</b> ${c.l1[1]}</p><p><b>Ultimate, ${c.l3[1]}.</b> ${c.l3[2]}</p></button>`).join('')}</div>
     <div class="opts"><div><h2>Play against CPUs</h2><div class="row" style="margin-bottom:18px">${[1, 2, 3].map(n => btn(n, () => { cfg.foes = n; setup(); }, { on: cfg.foes === n })).join('')}</div>
       <h2>Your game</h2><div class="row">${btn('Start the duel', () => store.get('guided', false) ? start() : intro(0), { go: 1 })}${s && s.v === VERSION ? btn('Resume saved game', () => play(s), { sub: s.seats[0].cls + ' v ' + s.seats.slice(1).map(x => x.name).join(', ') }) : ''}${btn('Guide', () => guide('basics'))}${btn('Tips: ' + (cfg.tips ? 'on' : 'off'), () => { cfg.tips = !cfg.tips; store.set('cfg', cfg); setup(); })}${games.length ? btn('Playtest notes', history, { sub: games.length + (games.length === 1 ? ' game' : ' games') }) : ''}</div></div>
@@ -1598,13 +1793,14 @@ function setup() {
 app.addEventListener('change', e => { const d = e.target.dataset; if (d.style) { const o = cfg.styles.indexOf(e.target.value); if (o >= 0) cfg.styles[o] = cfg.styles[d.style]; cfg.styles[d.style] = e.target.value; } else if (d.cls) cfg.classes[d.cls] = e.target.value; else return; store.set('cfg', cfg); setup(); });
 
 const RULINGS = [
+    'New in this version: each class has a deck of 8 cards of its own. Only the card you draw at the start of your turn can come from it. Cards drawn any other way come from the shared deck, and used class cards go back to their own deck.', 'New in this version: techniques. Two named cards together awaken one. Its lasting bonus stays while both are in play. Its burst happens once per game, right after the card is played, and Barriers do not reduce it. You keep the card effects as well.', 'New in this version: sudden death. From round 12 you lose 10 HP at the start of your turn, then 20 in round 13, and so on. Barriers do not help.', "Gambler's Revolver: the backfire happens before the attack, and Barriers do not reduce it.", "Afterimage's second hit, Martyr's Vow, Storm Spear and Supernova are not attacks, so they cannot be contested. Barriers still reduce the Afterimage hit, but not the others.",
     'Setting energy at the start of your turn is optional.', 'A defender who wins a Clash hits back with their Attack, but it is a hit, not an attack. It rolls no dice and sets off no "when you attack" or "when an attack damages you" cards.', 'Dice, wind counters and Ultimate Ability Creation are settled when the attack is declared, before anyone decides to contest.', 'Glass Cannon adds its 5 before Barriers. Locusts and Sidestep apply after Barriers.', 'Blade of Departure also ignores Bubble Shield and Mirror Plate, since both are Barriers.', 'When a summon attacks, Mirror Plate and Shock Therapy hurt the summon. Poison Touch does nothing to it.', "Leech Bat heals its owner.", 'The Clash win that takes a Brawler to Level 2 does not draw from Momentum. Later wins do.', 'Invade, poison, Domain, Blood Price and Soul Link skip Barriers, Defend and Sidestep.', 'In an Ultimate Reaction Clash the Ultimate user wins ties. If somebody Invades it, the Ultimate goes ahead.', 'Under Domain, Small Stampede still gets HP only for energy you pay.', "Overtime's penalty starts on your next turn.", 'Immortality is used before Mitosis if you have both.', 'Space Warp cannot send an attack back to the attacker, and each player can warp an attack once.', 'Mutually Assured offers three set deals, because the CPUs cannot read a written one.', 'Rules Lawyer: this version cannot be cheated, so while you have the card in play the CPUs sometimes break a rule on purpose. Watch how much they draw and set. In a game with no CPUs there is nobody to catch.',
   ];
 const coins = (...v) => v.map(x => coin({ v: x }, 'big')).join(' ');
 const PAGES = [
-  ['Be the last one standing', () => `<div class="pic">${Object.keys(CLASSES).map(Art.fighter).join('')}</div><p>Everyone starts with about 100 HP. Take turns building up your fighter with cards, then attack. At 0 HP you are out.</p><p>In round 1 nobody can attack. From round 6 the Showdown starts: everyone hits harder and nobody can Defend.</p>`],
+  ['Be the last one standing', () => `<div class="pic">${Object.keys(CLASSES).map(Art.fighter).join('')}</div><p>Everyone starts with about 100 HP. Take turns building up your fighter with cards, then attack. At 0 HP you are out.</p><p>In round 1 nobody can attack. From round 6 the Showdown starts: everyone hits harder and nobody can Defend.</p><p>Your class has its own small deck. You start with 2 cards from it and 3 from the shared deck, and each turn you choose which one to draw from.</p>`],
   ['Energy does two jobs', () => `<div class="two"><div><div class="row">${coins(2, 1)}</div><h3>On your board</h3><p>Pays for cards. Everyone can see it. It also pays for Reactions on other players' turns.</p></div><div><div class="row">${coins(3, 1)}</div><h3>In your hand</h3><p>Your secret bid when a fight turns into a Clash. With none in hand you cannot fight back.</p></div></div><h3>Spent energy is gone</h3><p>Energy is used up when you spend it or bid it. You get no change: pay for a card that costs 1 with a 2 and you lose the whole 2. Match your energy to the cost when you can.</p>`],
-  ['Your turn has three steps', () => `<ol><li><b>Set energy.</b> You draw 1 card and 1 energy, then may move 1 energy to your board.</li><li><b>Play cards.</b> As many as your board energy can pay for. Click a card to read it before you commit.</li><li><b>Choose one action.</b> This ends your turn, after your summons attack.</li></ol><table><tr><td><b>Attack</b></td><td>Hit one player or summon</td></tr><tr><td><b>Defend</b></td><td>Halve hits until your next turn, draw 1 card, cure poison</td></tr><tr><td><b>Charge</b></td><td>Draw 2 energy, set 1</td></tr></table>`],
+  ['Your turn has three steps', () => `<ol><li><b>Set energy.</b> You draw 1 card, from your class deck or the shared one, and 1 energy. Then you may move 1 energy to your board. Cards that cost 4 or more take a few turns of saving, but they hit much harder. Some pairs of cards awaken a <b>technique</b> when both are in play: watch for cards that light up.</li><li><b>Play cards.</b> As many as your board energy can pay for. Click a card to read it before you commit.</li><li><b>Choose one action.</b> This ends your turn, after your summons attack.</li></ol><table><tr><td><b>Attack</b></td><td>Hit one player or summon</td></tr><tr><td><b>Defend</b></td><td>Halve hits until your next turn, draw 1 card, cure poison</td></tr><tr><td><b>Charge</b></td><td>Draw 2 energy, set 1</td></tr></table>`],
   ['When someone attacks: the Clash', () => `<p>If you are attacked you can take the hit, or contest it by bidding energy from your hand. Both sides secretly pick a stance and a bid. <b>Energy plus stance</b> decides it, and the attacker wins ties. The winner hits the loser.</p>${stanceTable()}<p>Overpower beats Guard, Guard beats Counter, Counter beats Overpower, if the bids are equal.</p>`],
   ['Reading your opponents', () => `<ul><li><b>Hover over anything</b> to see what it does: their cards in play, summons, class and numbers. On a phone, tap it. The game pauses while you read.</li><li>The box in the middle lists <b>each move as it happens</b>, with the text of any card played. On your turn it sums up what everyone did.</li><li><b>Pace</b> is at the top. Turn by turn stops after each opponent so you can read what they did.</li><li><b>Guide</b>, also at the top, has these pages and every card in the game.</li></ul><p>You are the ${cfg.cls}: ${CLASSES[cfg.cls].l1[0]}. ${CLASSES[cfg.cls].l1[1]} To reach Level 2, ${CLASSES[cfg.cls].l2[0]}.</p>`],
 ];
@@ -1615,12 +1811,14 @@ function intro(i, then = () => { dlg.close(); start(); }, label = 'Start the due
   const go = () => { store.set('guided', true); then(); }, last = i === PAGES.length - 1;
   open(`<h2>${PAGES[i][0]}</h2><div class="guide">${PAGES[i][1]()}</div><div class="row" style="margin-top:18px">${i ? btn('Back', () => intro(i - 1, then, label)) : ''}${btn(last ? label : 'Next', () => last ? go() : intro(i + 1, then, label), { go: 1 })}${last ? '' : btn('Skip', go)}<span class="why">${i + 1} of ${PAGES.length}</span></div>`);
 }
-const TABS = { basics: 'How to play', cards: 'Cards', classes: 'Classes', rivals: 'Opponents', calls: 'Rulings' };
+const NAMES = Object.keys(CLASSES);
+const TABS = { basics: 'How to play', cards: 'Cards', techs: 'Techniques', classes: 'Classes', rivals: 'Opponents', calls: 'Rulings' };
 function guide(tab, type = 'Weapon') {
   const body = {
     basics: () => PAGES.map(([t, f]) => `<h3>${t}</h3><div class="guide">${f()}</div>`).join('') + '<h3>Damage order</h3><p>Attack, times stance, halved by Defend, minus Barrier, rounded up to a 5.</p>',
-    cards: () => `<div class="row" style="margin-bottom:10px">${Object.keys(Help.type).map(t => btn(t, () => guide('cards', t), { on: t === type })).join('')}</div><p>${Help.type[type]}</p><dl>${Object.entries(CARDS).filter(([, d]) => d.type === type && !d.token).map(([k, d]) => `<dt style="--c:${COLORS[type]}">${d.name}<i>${d.cost}</i></dt><dd>${d.text} <span class="use">${Help.card[k]}</span></dd>`).join('')}</dl>`,
-    classes: () => Object.entries(CLASSES).map(([k, c]) => `<div class="cl">${Art.fighter(k)}<div><h3>${k}, ${c.hp} HP</h3><p><b>${c.l1[0]}.</b> ${c.l1[1]}</p><p><b>Level 2, ${c.l2[1]}</b> (${c.l2[0]}). ${c.l2[2]}</p><p><b>Level 3, ${c.l3[1]}</b> (${c.l3[0]}, costs ${c.cost}). ${c.l3[2]}</p></div></div>`).join(''),
+    cards: () => `<div class="row" style="margin-bottom:10px">${Object.keys(Help.type).map(t => btn(t, () => guide('cards', t), { on: t === type })).join('')}</div><div class="row" style="margin-bottom:10px">${NAMES.map(t => btn(t + ' deck', () => guide('cards', t), { on: t === type })).join('')}</div><p>${Help.type[type] || 'Only the ' + type + ' can draw these. There is one of each.'}</p><dl>${Object.entries(CARDS).filter(([, d]) => (NAMES.includes(type) ? d.cls === type : d.type === type && !d.cls) && !d.token).map(([k, d]) => `<dt style="--c:${COLORS[d.type]}">${d.name}${d.test ? ' (' + d.test.toLowerCase() + ')' : ''}<i>${d.cost}</i></dt><dd>${d.cls ? '<b>' + d.type + '.</b> ' : ''}${d.text} <span class="use">${Help.card[k]}</span></dd>`).join('')}</dl>`,
+    techs: () => '<p><strong class="test">All techniques are test rules</strong>Get both cards into play and the technique awakens by itself. It costs nothing extra. Cards in your hand light up when their partner is near.</p>' + ['', ...NAMES].map(n => `<h3>${n ? n + ' techniques' : 'Shared techniques, open to every class'}</h3><dl>${TECHS.filter(t => (CARDS[t.a].cls || '') === n).map(t => `<dt style="--c:#7a2bbf">${t.name}</dt><dd><b>${CARDS[t.a].name} + ${CARDS[t.b].name}.</b> ${t.text}</dd>`).join('')}</dl>`).join(''),
+    classes: () => Object.entries(CLASSES).map(([k, c]) => `<div class="cl">${Art.fighter(k)}<div><h3>${k}, ${c.hp} HP</h3><p><b>${c.l1[0]}.</b> ${c.l1[1]}</p><p><b>Level 2, ${c.l2[1]}</b> (${c.l2[0]}). ${c.l2[2]}</p><p><b>Level 3, ${c.l3[1]}</b> (${c.l3[0]}, costs ${c.cost}). ${c.l3[2]}</p><p><b>Own deck.</b> ${Object.values(CARDS).filter(d => d.cls === k).map(d => d.name).join(', ')}.</p></div></div>`).join(''),
     rivals: () => Object.values(STYLES).map(x => `<h3>${x.name}, the ${x.title}</h3><p>${x.text}</p>`).join('') + '<h3>Labels you may see on a fighter</h3>' + ['Ultimate', 'Defending', 'Poisoned', 'Immortal', 'Domain', 'Linked', 'Deal', 'Ghost'].map(k => `<p><b>${Help.label[k][0]}.</b> ${Help.label[k][1]}</p>`).join(''),
     calls: () => `<p>Calls this version makes where the rulebook is silent.</p><ul>${RULINGS.map(t => `<li>${t}</li>`).join('')}</ul>`,
   };
